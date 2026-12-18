@@ -74,7 +74,7 @@ Code that has no `Context` (ViewModels, exceptions, formatters) never builds tex
 | Area | Technology |
 |---|---|
 | Language | Kotlin 2.0.21 (app), C++17 (JNI bridge) |
-| UI | Jetpack Compose, Material 3 (Compose BOM 2024.10.01) |
+| UI | Jetpack Compose, Material 3 Expressive (Compose BOM 2026.06.01, `material3` pre-release 1.5.0-alpha18 until stable 1.5.0 can be adopted with AGP 9.1 / compileSdk 37) |
 | Architecture | Single activity, `ViewModel` + `StateFlow`, Kotlin coroutines 1.9, no DI / navigation library |
 | Speech recognition | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) **v1.9.5** (vendored in `app/src/main/cpp/whisper.cpp`) / ggml, CPU only |
 | Native build | Android NDK 27.2.12479018, CMake 3.22.1, `armv8.2-a+fp16+dotprod`, Release flags even in debug builds |

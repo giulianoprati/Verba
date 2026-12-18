@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - Closing the app or the sheet no longer cancels a transcription in progress.
 - Shares no longer open the full-screen app.
+- Interface redesigned in Material 3 Expressive: new theme, top bars, cards, wavy progress indicators and predictive back.
+- New player: large play/pause button, 10-second skip back and forward, and a speed menu.
+- Settings (vibration, audio expiry) are now in ⋮ → Settings instead of on the main screen.
+- The build now uses a pre-release Compose Material 3 (1.5.0-alpha18) until stable 1.5.0 can be adopted with AGP 9.1 and compileSdk 37.
 - The audio is no longer discarded after transcription: the earlier promise that audio is never kept is replaced by the private, deletable storage described in the README. It is still never uploaded, never backed up and never shared. Deleting an entry or the whole history deletes its audio; leftover working files and audio without an entry are removed at app start.
 
 ## [1.6.0] (build 10) — 2026-11-23

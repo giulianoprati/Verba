@@ -50,6 +50,12 @@ android {
             }
         }
     }
+    lint {
+        // lifecycle 2.9.x (pulled in by the newer Compose BOM) ships a lint check built against a Kotlin
+        // analysis API that AGP 8.7.3 lint does not provide; it crashes lintVitalAnalyzeRelease.
+        // Remove together with the AGP 9.1 upgrade.
+        disable += "NullSafeMutableLiveData"
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
