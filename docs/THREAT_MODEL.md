@@ -73,6 +73,8 @@ flowchart LR
     end
 
     EXT -- "F1 intent SEND / F12 OPEN_ENTRY" --> MA
+    EXT -- "F1 intent SEND" --> SS["ShareSheetActivity<br/>(esportata, sheet sopra l'app mittente)"]
+    SS -- "F3 copia" --> CACHE
     MA -- "F3 copia" --> CACHE
     CACHE -- "F4 decodifica" --> DEC
     DEC -- "F5 PCM 16 kHz" --> WH
@@ -88,7 +90,7 @@ flowchart LR
 
 | # | Flusso | Dati | Codice |
 |---|---|---|---|
-| F1 | App esterna → `MainActivity` | Intent `SEND` con URI scelto dal mittente | `MainActivity.handleShare` |
+| F1 | App esterna → `ShareSheetActivity` | Intent `SEND` con URI scelto dal mittente; stessa guardia URI di prima, ora in `ShareIntents.kt`. `MainActivity` non riceve più condivisioni | `ShareSheetActivity`, `ShareIntents.kt` |
 | F2 | `MainActivity` → `MediaMetadataRetriever` | Nome e durata (parser su file non fidato) | `MainActivity.durationMs` |
 | F3 | URI → `cache/share*.audio` | Copia completa dell'audio | `AudioDecoder.decode` |
 | F4 | Cache → `MediaExtractor` / `MediaCodec` | Decodifica in PCM 16 kHz mono | `AudioDecoder.decodeFile` |
@@ -143,6 +145,9 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | T22 | TB6 | T, S | Build e distribuzione senza verifiche di integrità | `distributionSha256Sum` e `gradle/verification-metadata.xml` presenti; fingerprint del certificato nel README. Restano: nessuna CI, chiave di firma da custodire offline (organizzativo) | Parziale |
 | T23 | TB3 | T, S | APK di aggiornamento sostituito (rete compromessa, account GitHub compromesso) | URL accettato solo se sotto `github.com/giulianoprati/sbobina/releases/download/`, HTTPS, SHA-256 dell'asset verificato prima dell'installazione (`UpdateParser`, `UpdateDownloader`). Android rifiuta comunque un APK non firmato con lo stesso certificato. Lo SHA-256 viene dalla stessa release: protegge da corruzione e da CDN, non da un account GitHub compromesso | Mitigata |
 | T24 | TB3 | I | GitHub vede IP e uso di Sbobina a ogni controllo (al massimo ogni 24 ore) | Inerente al controllo; nessun identificativo inviato; dichiarato nel README | Accettata |
+| T25 | TB1 | I, E | Nuova activity esportata `ShareSheetActivity`: URI `file://` o del nostro `FileProvider` inviati da un'altra app | Stessa guardia di T1 (solo `content://`, authority `${applicationId}.logs` rifiutata), ora in `ShareIntents.kt`; `MainActivity` non accetta più `SEND` | Mitigata (da verificare su dispositivo) |
+| T26 | TB5 | I | Il testo trascritto è mostrato sopra un'altra app: screenshot o schermo condiviso mentre lo sheet è aperto | Nessuna mitigazione nuova; stesso rischio di T16 (il testo è già visibile in app) | Accettata |
+| T27 | — | D | Il lavoro prosegue senza UI visibile (sheet chiuso o app in background): consumo di batteria e CPU non percepito | `BusyService` in primo piano con notifica persistente e azione Annulla | Mitigata (da verificare su dispositivo) |
 
 ## 7. Rischio e piano di mitigazione
 
@@ -170,6 +175,7 @@ Pulizia senza impatto sulla sicurezza: controllo `null` su `GetStringUTFChars` i
 | T10 | Il download del modello è necessario e dichiarato |
 | T20 | La repudiation non si applica a un'app locale con un solo utente |
 | T16 | (Se non si adotta la mitigazione) poter fare screenshot del testo è una funzione utile |
+| T26 | Stesso motivo di T16: il testo è dell'utente e mostrarlo sopra l'app mittente è la funzione voluta |
 
 ## 9. Limiti dell'analisi
 

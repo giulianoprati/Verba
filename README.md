@@ -14,8 +14,8 @@ Sbobina is a small, single-purpose app built on top of [whisper.cpp](https://git
 
 - **Private** — no account, no server, no analytics. The only network traffic is the one-time model download and a once-a-day check for a new release on GitHub (see [In-app updates](#in-app-updates)).
 - **In-app updates** — on launch the app checks (at most once every 24 hours) whether a newer release exists and offers to download and install it.
-- **Share-sheet integration** — long-press a voice note in WhatsApp → *Share* → *Sbobina*. Any `audio/*` share works.
-- **Streaming result** — the text appears while it is being decoded, with phase indicators, progress and a *Cancel* button.
+- **Share-sheet integration** — long-press a voice note in WhatsApp → *Share* → *Sbobina*. A bottom sheet opens over the sending app and transcription starts on its own; copy, share or open the result in the app without leaving the chat. Any `audio/*` share works.
+- **Streaming result** — the text appears while it is being decoded, with phase indicators, progress and a *Cancel* button. An optional light haptic tick accompanies each new segment (can be turned off in the settings).
 - **History** — every completed transcription is saved locally, with accent- and case-insensitive search, copy/share/delete, and a "Transcription ready" notification when the app is in the background.
 - **Statistics** — number of transcriptions, audio length, words and estimated typing time saved.
 - **English and Italian UI** — follows the device language (Italian on Italian devices, English everywhere else); on Android 13+ it can also be changed per app in *Settings → Apps → Sbobina → Language*.
@@ -43,7 +43,7 @@ Requirements: Android 10+ (API 29), 64-bit ARM (`arm64-v8a`) — practically eve
 
 ### Use
 1. In WhatsApp, long-press a voice note → **Share** (or ⋮ → Share) → **Sbobina**.
-2. Tap **Transcribe**, wait, then **Copy** (or share/save from the history).
+2. A bottom sheet opens over WhatsApp and the transcription starts automatically. Wait, then **Copy** or **Share** (or **Open in app** for the full detail and the history).
 
 ## Models
 

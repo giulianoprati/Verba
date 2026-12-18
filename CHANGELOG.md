@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Share bottom sheet: sharing audio to Sbobina now opens a sheet over the sending app (e.g. WhatsApp). Transcription starts automatically, and the result can be copied, shared or opened in the app.
+- Light haptic tick for each transcribed segment, with a setting to turn it off.
+- *Cancel* action on the processing notification.
+
+### Changed
+- Closing the app or the sheet no longer cancels a transcription in progress.
+- Shares no longer open the full-screen app.
+
 ## [1.6.0] (build 10) — 2026-11-23
 
 ### Added
