@@ -156,7 +156,6 @@
     <string name="sheet_busy_other">Another voice message is already being transcribed</string>
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
-    <string name="player_speed">Playback speed</string>
     <string name="player_unavailable">Audio not available</string>
     <string name="player_skip_back">Back 10 seconds</string>
     <string name="player_skip_forward">Forward 10 seconds</string>

@@ -32,6 +32,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -46,8 +47,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -237,6 +242,9 @@ private fun WavySeekBar(
 @Composable
 private fun PlayPauseButton(playing: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val actionLabel = stringResource(if (playing) R.string.player_pause else R.string.player_play)
+    // The toggle is used only for its round-to-square shape morph. For accessibility it is a plain
+    // button whose label names the action ("Pause, button"), with no checked state.
     FilledIconToggleButton(
         checked = playing,
         onCheckedChange = { onToggle() },
@@ -252,13 +260,23 @@ private fun PlayPauseButton(playing: Boolean, enabled: Boolean, onToggle: () -> 
             checkedContainerColor = scheme.primary,
             checkedContentColor = scheme.onPrimary,
         ),
-        modifier = Modifier.size(IconButtonDefaults.largeContainerSize()),
+        modifier = Modifier
+            .size(IconButtonDefaults.largeContainerSize())
+            .clearAndSetSemantics {
+                role = Role.Button
+                contentDescription = actionLabel
+                onClick(label = actionLabel) {
+                    onToggle()
+                    true
+                }
+                if (!enabled) disabled()
+            },
     ) {
         val iconModifier = Modifier.size(IconButtonDefaults.largeIconSize)
         if (playing) {
-            Icon(painterResource(R.drawable.ic_pause), stringResource(R.string.player_pause), iconModifier)
+            Icon(painterResource(R.drawable.ic_pause), null, iconModifier)
         } else {
-            Icon(Icons.Filled.PlayArrow, stringResource(R.string.player_play), iconModifier)
+            Icon(Icons.Filled.PlayArrow, null, iconModifier)
         }
     }
 }
@@ -286,7 +304,7 @@ private fun SpeedButton(speed: Float, enabled: Boolean, onSpeedSelected: (Float)
             onClick = { expanded = true },
             enabled = enabled,
             shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.semantics {
+            modifier = Modifier.minimumInteractiveComponentSize().semantics {
                 contentDescription = menuDescription
                 stateDescription = label
             },

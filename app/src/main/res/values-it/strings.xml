@@ -154,7 +154,6 @@
     <string name="sheet_busy_other">Un altro vocale è già in lavorazione</string>
     <string name="player_play">Riproduci</string>
     <string name="player_pause">Pausa</string>
-    <string name="player_speed">Velocità di riproduzione</string>
     <string name="player_unavailable">Audio non disponibile</string>
     <string name="player_skip_back">Indietro di 10 secondi</string>
     <string name="player_skip_forward">Avanti di 10 secondi</string>
