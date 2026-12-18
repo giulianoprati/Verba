@@ -80,6 +80,10 @@ fun ShareSheetContent(
                     Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.update_retry))
                     }
+                } else {
+                    Button(onClick = onOpenInApp, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.sheet_open_in_app))
+                    }
                 }
             }
         }
