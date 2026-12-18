@@ -38,6 +38,7 @@
 
     <!-- History -->
     <string name="back">‹ Back</string>
+    <string name="back_description">Back</string>
     <string name="back_to_history">‹ History</string>
     <string name="history_search">Search transcriptions</string>
     <string name="history_empty">No transcriptions saved yet.</string>

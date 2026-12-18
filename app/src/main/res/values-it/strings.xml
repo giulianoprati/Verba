@@ -36,6 +36,7 @@
 
     <!-- History -->
     <string name="back">‹ Indietro</string>
+    <string name="back_description">Indietro</string>
     <string name="back_to_history">‹ Cronologia</string>
     <string name="history_search">Cerca nelle trascrizioni</string>
     <string name="history_empty">Nessuna trascrizione salvata finora.</string>

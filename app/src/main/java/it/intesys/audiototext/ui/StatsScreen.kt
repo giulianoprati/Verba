@@ -1,24 +1,34 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package it.intesys.audiototext.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import it.intesys.audiototext.R
 import it.intesys.audiototext.history.HistoryEntry
@@ -27,45 +37,63 @@ import it.intesys.audiototext.history.HistoryEntry
 fun StatsScreen(entries: List<HistoryEntry>, onBack: () -> Unit) {
     val stats = remember(entries) { HistoryStats.from(entries) }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.statistics)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_description))
+                    }
+                },
+            )
+        },
+    ) { inner ->
+        if (stats.transcriptions == 0) {
+            Box(Modifier.fillMaxSize().padding(inner).padding(24.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    stringResource(R.string.stats_empty),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            return@Scaffold
+        }
+        val scheme = MaterialTheme.colorScheme
         Column(
-            Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
+            Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner).verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
-                Text(stringResource(R.string.statistics), style = MaterialTheme.typography.headlineSmall)
-            }
-            if (stats.transcriptions == 0) {
-                Text(stringResource(R.string.stats_empty), Modifier.weight(1f))
-                return@Column
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                StatRow(stringResource(R.string.stats_transcriptions), Formatters.count(stats.transcriptions))
-                StatRow(stringResource(R.string.stats_audio), Formatters.approx(stats.audioMs).asString())
-                StatRow(stringResource(R.string.stats_words), Formatters.count(stats.words))
-                StatRow(stringResource(R.string.stats_typing_saved), stringResource(R.string.stats_about, Formatters.approx(stats.typingSavedMs).asString()))
-            }
+            StatCard(stringResource(R.string.stats_transcriptions), Formatters.count(stats.transcriptions), scheme.primaryContainer, scheme.onPrimaryContainer)
+            StatCard(stringResource(R.string.stats_audio), Formatters.approx(stats.audioMs).asString(), scheme.secondaryContainer, scheme.onSecondaryContainer)
+            StatCard(stringResource(R.string.stats_words), Formatters.count(stats.words), scheme.tertiaryContainer, scheme.onTertiaryContainer)
+            StatCard(
+                stringResource(R.string.stats_typing_saved),
+                stringResource(R.string.stats_about, Formatters.approx(stats.typingSavedMs).asString()),
+                scheme.surfaceContainerHigh,
+                scheme.onSurface,
+            )
             Text(
                 stringResource(R.string.stats_footnote, HistoryStats.TYPING_WORDS_PER_MIN),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
     }
 }
 
 @Composable
-private fun StatRow(label: String, value: String) {
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+private fun StatCard(label: String, value: String, container: Color, content: Color) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(value, style = MaterialTheme.typography.displaySmall)
         }
-        HorizontalDivider()
     }
 }

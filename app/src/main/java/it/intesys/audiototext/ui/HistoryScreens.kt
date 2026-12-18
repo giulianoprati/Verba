@@ -1,38 +1,62 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
 package it.intesys.audiototext.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import it.intesys.audiototext.R
 import androidx.compose.ui.unit.dp
+import it.intesys.audiototext.R
 import it.intesys.audiototext.history.HistoryEntry
 import it.intesys.audiototext.history.HistoryFilter
 
@@ -46,39 +70,69 @@ fun HistoryListScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
     val filtered = remember(entries, query) { HistoryFilter.filter(entries, query) }
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(
+                title = { Text(stringResource(R.string.history)) },
+                navigationIcon = { BackButton(onBack) },
+                actions = {
+                    if (entries.isNotEmpty()) {
+                        var menuOpen by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { menuOpen = true }) {
+                                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+                            }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.history_clear_all), color = MaterialTheme.colorScheme.error) },
+                                    leadingIcon = {
+                                        Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                    },
+                                    onClick = { menuOpen = false; confirmClear = true },
+                                )
+                            }
+                        }
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { inner ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
-                Text(stringResource(R.string.history), style = MaterialTheme.typography.headlineSmall)
-            }
             if (entries.isNotEmpty()) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.history_search)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                item(key = "search") {
+                    SearchBar(
+                        inputField = {
+                            SearchBarDefaults.InputField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                onSearch = {},
+                                expanded = false,
+                                onExpandedChange = {},
+                                placeholder = { Text(stringResource(R.string.history_search)) },
+                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            )
+                        },
+                        expanded = false,
+                        onExpandedChange = {},
+                        modifier = Modifier.fillMaxWidth(),
+                        content = {},
+                    )
+                }
             }
             when {
-                entries.isEmpty() -> Text(stringResource(R.string.history_empty), Modifier.weight(1f))
-                filtered.isEmpty() -> Text(stringResource(R.string.history_no_results, query.trim()), Modifier.weight(1f))
-                else -> LazyColumn(Modifier.weight(1f)) {
-                    items(filtered, key = { it.id }) { e ->
-                        HistoryRow(e) { onOpen(e.id) }
-                        HorizontalDivider()
-                    }
+                entries.isEmpty() -> item(key = "empty") { CenteredMessage(stringResource(R.string.history_empty)) }
+                filtered.isEmpty() -> item(key = "noresults") {
+                    CenteredMessage(stringResource(R.string.history_no_results, query.trim()))
                 }
-            }
-            if (entries.isNotEmpty()) {
-                TextButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.history_clear_all), color = MaterialTheme.colorScheme.error)
-                }
+                else -> items(filtered, key = { it.id }) { e -> HistoryCard(e) { onOpen(e.id) } }
             }
         }
     }
@@ -102,14 +156,35 @@ fun HistoryListScreen(
 }
 
 @Composable
-private fun HistoryRow(e: HistoryEntry, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+private fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_description))
+    }
+}
+
+@Composable
+private fun CenteredMessage(text: String) {
+    Text(
+        text,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp),
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun HistoryCard(e: HistoryEntry, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        Text(Formatters.dateTime(e.sharedAtMs), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text(metaLine(e), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-        Text(e.text.trim(), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(Formatters.dateTime(e.sharedAtMs), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(metaLine(e), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(e.text.trim(), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -125,35 +200,60 @@ fun HistoryDetailScreen(
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.back_to_history)) }
-            if (entry == null) {
-                Text(stringResource(R.string.entry_missing))
-                return@Column
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(entry?.fileName ?: stringResource(R.string.history), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = { BackButton(onBack) },
+                actions = {
+                    if (entry != null) {
+                        IconButton(onClick = { confirmDelete = true }) {
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
+                        }
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            if (entry != null) {
+                ResultActions(
+                    entry.text.trim(),
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                )
             }
-            Text(entry.fileName, style = MaterialTheme.typography.titleMedium)
-            Column {
-                Text(stringResource(R.string.entry_shared, Formatters.dateTime(entry.sharedAtMs)), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.entry_transcribed, Formatters.dateTime(entry.transcribedAtMs)), style = MaterialTheme.typography.bodySmall)
-                entry.audioDurationMs?.let { Text(stringResource(R.string.entry_duration, Formatters.duration(it)), style = MaterialTheme.typography.bodySmall) }
-                val statsLine = entry.elapsedMs?.let { Formatters.stats(it, entry.audioDurationMs ?: 0L).asString() }
-                    ?: entry.stats.takeIf { it.isNotBlank() }
-                statsLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        },
+    ) { inner ->
+        if (entry == null) {
+            Box(Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.Center) {
+                CenteredMessage(stringResource(R.string.entry_missing))
             }
-            if (audioFile != null && audioFile.exists()) PlayerCard(audioFile)
-            // The Box owns the weight so a very long text can never push Copy/Share off screen.
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                SelectionContainer(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    Text(entry.text.trim(), style = MaterialTheme.typography.bodyLarge)
+            return@Scaffold
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner)) {
+            val headerMax = maxHeight * 0.4f
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // Metadata and player are capped and scroll, so the text below always keeps room.
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = headerMax).verticalScroll(rememberScrollState()).padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    MetadataCard(entry)
+                    if (audioFile != null && audioFile.exists()) PlayerCard(audioFile)
                 }
-            }
-            ResultActions(entry.text.trim(), Modifier.fillMaxWidth())
-            TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                // The Box owns the weight so a very long text can never push Copy/Share off screen.
+                Card(
+                    Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        SelectionContainer(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                            Text(entry.text.trim(), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
             }
         }
     }
@@ -170,5 +270,24 @@ fun HistoryDetailScreen(
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+@Composable
+private fun MetadataCard(entry: HistoryEntry) {
+    val statsLine = entry.elapsedMs?.let { Formatters.stats(it, entry.audioDurationMs ?: 0L).asString() }
+        ?: entry.stats.takeIf { it.isNotBlank() }
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.entry_shared, Formatters.dateTime(entry.sharedAtMs)), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.entry_transcribed, Formatters.dateTime(entry.transcribedAtMs)), style = MaterialTheme.typography.bodyMedium)
+            entry.audioDurationMs?.let {
+                Text(stringResource(R.string.entry_duration, Formatters.duration(it)), style = MaterialTheme.typography.bodyMedium)
+            }
+            statsLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
     }
 }
