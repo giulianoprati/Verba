@@ -60,6 +60,12 @@ class FormattersTest {
     @Test fun date_time_respects_the_time_zone() =
         assertEquals("14 nov 2023, 23:13", Formatters.dateTime(1_700_000_000_000, java.time.ZoneOffset.ofHours(1), Locale.ITALIAN))
 
+    @Test fun day_italian_short() =
+        assertEquals("18 dic 2026", Formatters.day(java.time.LocalDate.of(2026, 12, 18), Locale.ITALIAN))
+
+    @Test fun day_english_short() =
+        assertEquals("18 Dec 2026", Formatters.day(java.time.LocalDate.of(2026, 12, 18), Locale.ENGLISH))
+
     @Test fun model_label_strips_prefix_and_extension() =
         assertEquals("large-v3-turbo-q5_0", Formatters.modelLabel("ggml-large-v3-turbo-q5_0.bin"))
 }

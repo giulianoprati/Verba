@@ -116,6 +116,20 @@ class MainViewModel(
 
     private var shared: SharedAudio? = null
 
+    /**
+     * Drops an outcome left by the share sheet (finished result, ready-to-transcribe, a failed transcription)
+     * so it does not hide the history home. Model states and anything busy are untouched.
+     */
+    fun dismissFinishedOutcome() {
+        if (busy) return
+        val s = _state.value
+        val dismissible = s is UiState.Done || s is UiState.Ready || (s is UiState.Error && s.retry == Retry.TRANSCRIBE)
+        if (!dismissible) return
+        shared = null
+        _audio.value = null
+        _state.value = UiState.Idle
+    }
+
     @Volatile private var cancelRequested = false
 
     private val busy

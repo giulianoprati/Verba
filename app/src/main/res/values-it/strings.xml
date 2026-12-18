@@ -36,6 +36,8 @@
 
     <!-- History -->
     <string name="back_description">Indietro</string>
+    <string name="history_today">Oggi</string>
+    <string name="history_yesterday">Ieri</string>
     <string name="history_search">Cerca nelle trascrizioni</string>
     <string name="history_empty">Nessuna trascrizione salvata finora.</string>
     <string name="history_no_results">Nessun risultato per “%1$s”.</string>

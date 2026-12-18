@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
@@ -53,6 +54,8 @@ import it.intesys.audiototext.ui.HapticPrefs
 import it.intesys.audiototext.ui.HistoryDetailScreen
 import it.intesys.audiototext.ui.HistoryListScreen
 import it.intesys.audiototext.ui.HistoryViewModel
+import it.intesys.audiototext.ui.HomeActions
+import it.intesys.audiototext.ui.SettingsSheet
 import it.intesys.audiototext.ui.MainScreen
 import it.intesys.audiototext.ui.MainViewModel
 import it.intesys.audiototext.ui.Screen
@@ -150,42 +153,72 @@ class MainActivity : ComponentActivity() {
                         var haptics by remember { mutableStateOf(hapticPrefs.enabled) }
                         val audioPrefs = remember { AudioPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
                         var expireAudio by remember { mutableStateOf(audioPrefs.expireOld) }
-                        MainScreen(
-                            state = state,
-                            audio = audio,
-                            versionLabel = versionBase,
-                            pickerOpen = pickerOpen,
-                            onModelLabelClick = vm::onModelLabelClicked,
-                            models = vm.choices,
-                            selectedModel = spec,
-                            onSelectModel = vm::onModelChosen,
-                            memoryWarning = vm.memoryWarning(),
-                            historyCount = entries.size,
-                            onOpenHistory = history::openHistory,
-                            onOpenStats = history::openStats,
-                            onDownload = vm::onDownloadModelClicked,
-                            onTranscribe = vm::onTranscribeClicked,
-                            onCancel = vm::onCancelClicked,
-                            hapticsEnabled = haptics,
-                            onHapticsChanged = { haptics = it; hapticPrefs.enabled = it },
-                            expireAudioEnabled = expireAudio,
-                            onExpireAudioChange = { on ->
-                                expireAudio = on
-                                audioPrefs.expireOld = on
-                                if (on) {
-                                    val snapshot = entries
-                                    lifecycleScope.launch(Dispatchers.IO) {
-                                        AudioMaintenance.expireNow(AudioVault.get(applicationContext), snapshot, System.currentTimeMillis())
-                                    }
+                        val onHapticsChanged: (Boolean) -> Unit = { haptics = it; hapticPrefs.enabled = it }
+                        val onExpireAudioChange: (Boolean) -> Unit = { on ->
+                            expireAudio = on
+                            audioPrefs.expireOld = on
+                            if (on) {
+                                val snapshot = entries
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    AudioMaintenance.expireNow(AudioVault.get(applicationContext), snapshot, System.currentTimeMillis())
                                 }
-                            },
-                        )
+                            }
+                        }
+                        if (state is UiState.Idle && audio == null) {
+                            // At rest the home screen is the history list; every work state keeps MainScreen.
+                            var settingsOpen by rememberSaveable { mutableStateOf(false) }
+                            HistoryListScreen(
+                                entries = entries,
+                                onOpen = history::openEntry,
+                                onClearAll = history::clearAll,
+                                home = HomeActions(
+                                    onOpenStats = history::openStats,
+                                    onOpenSettings = { settingsOpen = true },
+                                ),
+                            )
+                            if (settingsOpen) {
+                                SettingsSheet(
+                                    onDismiss = { settingsOpen = false },
+                                    hapticsEnabled = haptics,
+                                    onHapticsChanged = onHapticsChanged,
+                                    expireAudioEnabled = expireAudio,
+                                    onExpireAudioChange = onExpireAudioChange,
+                                    models = vm.choices,
+                                    selectedModel = spec,
+                                    modelPickerEnabled = true,
+                                    onSelectModel = vm::onModelChosen,
+                                    versionLabel = versionBase,
+                                )
+                            }
+                        } else {
+                            MainScreen(
+                                state = state,
+                                audio = audio,
+                                versionLabel = versionBase,
+                                pickerOpen = pickerOpen,
+                                onModelLabelClick = vm::onModelLabelClicked,
+                                models = vm.choices,
+                                selectedModel = spec,
+                                onSelectModel = vm::onModelChosen,
+                                memoryWarning = vm.memoryWarning(),
+                                historyCount = entries.size,
+                                onOpenHistory = history::openHistory,
+                                onOpenStats = history::openStats,
+                                onDownload = vm::onDownloadModelClicked,
+                                onTranscribe = vm::onTranscribeClicked,
+                                onCancel = vm::onCancelClicked,
+                                hapticsEnabled = haptics,
+                                onHapticsChanged = onHapticsChanged,
+                                expireAudioEnabled = expireAudio,
+                                onExpireAudioChange = onExpireAudioChange,
+                            )
+                        }
                     }
                     Screen.History -> HistoryListScreen(
                         entries = entries,
                         onOpen = history::openEntry,
-                        onBack = { history.back() },
                         onClearAll = history::clearAll,
+                        onBack = { history.back() },
                     )
                     Screen.Stats -> StatsScreen(entries = entries, onBack = { history.back() })
                     is Screen.Detail -> HistoryDetailScreen(
@@ -282,8 +315,13 @@ class MainActivity : ComponentActivity() {
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         when (intent.action) {
             ResultNotifier.ACTION_OPEN_ENTRY ->
-                intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let(history::openEntry)
+                intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let { id ->
+                    vm.dismissFinishedOutcome()  // Back from the entry returns to the home, not a stale result
+                    history.openEntry(id)
+                }
             ResultNotifier.ACTION_SHOW_MAIN -> history.goMain()
+            Intent.ACTION_MAIN ->
+                if (Intent.CATEGORY_LAUNCHER in (intent.categories ?: emptySet())) vm.dismissFinishedOutcome()
         }
     }
 }

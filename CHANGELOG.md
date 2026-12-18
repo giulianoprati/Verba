@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Audio of new transcriptions is kept in the app's private storage so it can be replayed. Optional *Delete audio after 30 days* setting (off by default, asks for confirmation; the text is never deleted). Older entries have no audio.
 
 ### Changed
+- The history is now the home screen: at rest the app opens straight on the list of past transcriptions, grouped by day (Today, Yesterday, then the date), with search. The model and version pickers moved into ⋮ → Settings. The list is still reachable from the work screens through the history icon. Going back from an entry opened on the home returns to the home; launching from the app icon clears an outcome left by the share sheet (a finished result, or a cancelled or failed one) so it does not hide the list, and going back from an entry opened from the result notification returns to the list.
 - Closing the app or the sheet no longer cancels a transcription in progress.
 - Shares no longer open the full-screen app.
 - Interface redesigned in Material 3 Expressive: new theme, top bars, cards, wavy progress indicators and predictive back.

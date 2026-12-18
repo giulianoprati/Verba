@@ -31,25 +31,36 @@ class HistoryViewModel(
     fun openStats() { _screen.value = Screen.Stats }
 
     fun openEntry(id: String) {
-        _screen.value = if (store.entries.value.any { it.id == id }) Screen.Detail(id) else Screen.History
+        val current = _screen.value
+        // Remember the list screen we came from (Main or History); Stats and a Detail count as History.
+        val origin = when (current) {
+            Screen.Main -> Screen.Main
+            is Screen.Detail -> current.from
+            else -> Screen.History
+        }
+        _screen.value = when {
+            store.entries.value.any { it.id == id } -> Screen.Detail(id, origin)
+            current == Screen.Main -> Screen.Main
+            else -> Screen.History
+        }
     }
 
     fun goMain() { _screen.value = Screen.Main }
 
     /** Goes up one level; false when already on the main screen (let the system handle Back). */
-    fun back(): Boolean = when (_screen.value) {
+    fun back(): Boolean = when (val d = _screen.value) {
         Screen.Main -> false
         Screen.History, Screen.Stats -> { _screen.value = Screen.Main; true }
-        is Screen.Detail -> { _screen.value = Screen.History; true }
+        is Screen.Detail -> { _screen.value = d.from; true }
     }
 
     fun delete(id: String) {
-        if ((_screen.value as? Screen.Detail)?.id == id) _screen.value = Screen.History
+        (_screen.value as? Screen.Detail)?.takeIf { it.id == id }?.let { _screen.value = it.from }
         viewModelScope.launch(ioDispatcher) { runCatching { store.delete(id); audio.delete(id) } }
     }
 
     fun clearAll() {
-        if (_screen.value is Screen.Detail) _screen.value = Screen.History
+        (_screen.value as? Screen.Detail)?.let { _screen.value = it.from }
         viewModelScope.launch(ioDispatcher) { runCatching { store.clear(); audio.deleteAll() } }
     }
 
