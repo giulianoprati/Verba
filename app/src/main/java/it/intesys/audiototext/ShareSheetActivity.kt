@@ -13,6 +13,9 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,13 +75,20 @@ class ShareSheetActivity : ComponentActivity() {
                 val busyWithOther by rememberSaveable { mutableStateOf(initialBusyWithOther) }
                 val hapticPrefs = remember { HapticPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
                 val audio by vm.audio.collectAsState()
+                // Swipe-down and scrim taps are refused (the sheet snaps back); only Close and Back end it.
                 ModalBottomSheet(
                     onDismissRequest = { finish() },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberModalBottomSheetState(
+                        skipPartiallyExpanded = true,
+                        confirmValueChange = { it != SheetValue.Hidden },
+                    ),
+                    properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
                     shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     dragHandle = { BottomSheetDefaults.DragHandle() },
                 ) {
+                    // Inside the sheet: Back is delivered to its dialog window, not to the Activity.
+                    BackHandler { finish() }
                     ShareSheetContent(
                         state = state,
                         audio = audio,
@@ -88,6 +98,7 @@ class ShareSheetActivity : ComponentActivity() {
                         onCancel = vm::onCancelClicked,
                         onRetry = vm::onTranscribeClicked,
                         onOpenInApp = { openInApp(state) },
+                        onClose = { finish() },
                     )
                 }
             }

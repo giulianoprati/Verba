@@ -15,7 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -51,6 +53,7 @@ fun ShareSheetContent(
     onCancel: () -> Unit,
     onRetry: () -> Unit,
     onOpenInApp: () -> Unit,
+    onClose: () -> Unit,
     audio: AudioInfo? = null,
 ) {
     Column(
@@ -62,6 +65,13 @@ fun ShareSheetContent(
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // The sheet is closed only on purpose (this button or Back): swiping or tapping outside
+        // must not make a long text disappear while it is being read.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            IconButton(onClick = onClose) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.sheet_close))
+            }
+        }
         val jobRunning = state is UiState.Transcribing || state == UiState.Cancelling ||
             state is UiState.Downloading || state == UiState.Verifying
         // While another job runs, `audio` belongs to that job: don't show it as this share's file.
