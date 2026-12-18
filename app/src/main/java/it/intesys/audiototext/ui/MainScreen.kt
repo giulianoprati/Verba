@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +59,8 @@ fun MainScreen(
     memoryWarning: UiText?,
     pickerOpen: Boolean,
     onModelLabelClick: () -> Unit,
+    hapticsEnabled: Boolean,
+    onHapticsChanged: (Boolean) -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -112,7 +115,7 @@ fun MainScreen(
                     Text(stringResource(R.string.verifying_downloaded_model))
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
-                is UiState.Transcribing -> TranscribingBlock(state, onCancel, Modifier.weight(1f))
+                is UiState.Transcribing -> TranscribingBlock(state, onCancel, hapticsEnabled, Modifier.weight(1f))
                 UiState.Cancelling -> {
                     Text(stringResource(R.string.cancelling))
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -133,6 +136,11 @@ fun MainScreen(
                         Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.retry_download)) }
                     }
                 }
+            }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.haptics_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Switch(checked = hapticsEnabled, onCheckedChange = onHapticsChanged)
             }
 
             val canTranscribe = audio != null && when (state) {
@@ -209,7 +217,8 @@ private fun audioLine(audio: AudioInfo?): String {
 }
 
 @Composable
-private fun TranscribingBlock(state: UiState.Transcribing, onCancel: () -> Unit, modifier: Modifier) {
+internal fun TranscribingBlock(state: UiState.Transcribing, onCancel: () -> Unit, hapticsEnabled: Boolean, modifier: Modifier) {
+    HapticOnNewText(state.partialText, hapticsEnabled)
     val elapsed by produceState(0L, state.startedAtMs) {
         while (true) {
             value = System.currentTimeMillis() - state.startedAtMs

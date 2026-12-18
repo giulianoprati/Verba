@@ -28,6 +28,9 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -37,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import it.intesys.audiototext.ui.Formatters
+import it.intesys.audiototext.ui.HapticPrefs
 import it.intesys.audiototext.ui.HistoryDetailScreen
 import it.intesys.audiototext.ui.HistoryListScreen
 import it.intesys.audiototext.ui.HistoryViewModel
@@ -122,6 +126,8 @@ class MainActivity : ComponentActivity() {
                         val audio by vm.audio.collectAsState()
                         val spec by vm.spec.collectAsState()
                         val pickerOpen by vm.pickerOpen.collectAsState()
+                        val hapticPrefs = remember { HapticPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
+                        var haptics by remember { mutableStateOf(hapticPrefs.enabled) }
                         MainScreen(
                             state = state,
                             audio = audio,
@@ -138,6 +144,8 @@ class MainActivity : ComponentActivity() {
                             onDownload = vm::onDownloadModelClicked,
                             onTranscribe = vm::onTranscribeClicked,
                             onCancel = vm::onCancelClicked,
+                            hapticsEnabled = haptics,
+                            onHapticsChanged = { haptics = it; hapticPrefs.enabled = it },
                         )
                     }
                     Screen.History -> HistoryListScreen(

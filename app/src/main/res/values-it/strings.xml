@@ -142,4 +142,5 @@
         <item>Trasformando le onde sonore in parole.</item>
         <item>Caffè? Ci vuole ancora un po\'.</item>
     </string-array>
+    <string name="haptics_label">Vibrazione durante la trascrizione</string>
 </resources>

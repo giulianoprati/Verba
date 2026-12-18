@@ -144,4 +144,5 @@
         <item>Turning sound waves into words.</item>
         <item>Coffee? It will still take a little while.</item>
     </string-array>
+    <string name="haptics_label">Haptic feedback while transcribing</string>
 </resources>
