@@ -10,13 +10,13 @@ import org.junit.Test
 
 class UpdateCheckerTest {
     private val sha = "a".repeat(64)
-    private val url = "https://github.com/giulianoprati/sbobina/releases/download/v1.6.0/Sbobina.apk"
+    private val url = "https://github.com/giulianoprati/verba/releases/download/v1.6.0/Verba.apk"
 
     private fun release(
         tag: String = "v1.6.0",
         draft: Boolean = false,
         prerelease: Boolean = false,
-        assetName: String = "Sbobina.apk",
+        assetName: String = "Verba.apk",
         assetUrl: String = url,
         digest: String? = "sha256:$sha",
         body: String = "",
@@ -43,7 +43,7 @@ class UpdateCheckerTest {
     }
 
     @Test fun falls_back_to_the_checksum_in_the_release_notes() {
-        val body = "SHA-256 of `Sbobina.apk`: `${"B".repeat(64)}`"
+        val body = "SHA-256 of `Verba.apk`: `${"B".repeat(64)}`"
         assertEquals("b".repeat(64), UpdateParser.parse(release(digest = null, body = body))!!.sha256)
     }
 
@@ -52,7 +52,7 @@ class UpdateCheckerTest {
         assertNull(UpdateParser.parse(release(draft = true)))
         assertNull(UpdateParser.parse(release(prerelease = true)))
         assertNull(UpdateParser.parse(release(assetName = "other.apk")))
-        assertNull(UpdateParser.parse(release(assetUrl = "https://evil.example/Sbobina.apk")))
+        assertNull(UpdateParser.parse(release(assetUrl = "https://evil.example/Verba.apk")))
         assertNull(UpdateParser.parse(release(assetUrl = url.replace("https", "http"))))
         assertNull(UpdateParser.parse(release(tag = "nightly")))
         assertNull(UpdateParser.parse("not json"))

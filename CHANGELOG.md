@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
-- The app is now called **Verba**, with the subtitle "Audio message to text" ("Trascrizione messaggi audio" in Italian), shown under the title on the home screen. The package id, the GitHub repository and the `Sbobina.apk` release asset are unchanged, so existing installs keep updating.
+- The app is now called **Verba**, with the subtitle "Audio message to text" ("Trascrizione messaggi audio" in Italian), shown under the title on the home screen. The GitHub repository is now `giulianoprati/verba` and the release asset is `Verba.apk`; the in-app updater uses both. The package id is unchanged. **Copies of Sbobina already installed cannot update themselves to this release** (they only trust the old repository name): install the new APK once by hand.
 
 ### Added
 - Share bottom sheet: sharing audio to Sbobina now opens a sheet over the sending app (e.g. WhatsApp). Transcription starts automatically, and the result can be copied, shared or opened in the app.

@@ -19,7 +19,7 @@ class UpdateDownloaderTest {
 
     private val content = ByteArray(500) { (it * 7).toByte() }
     private val sha = MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) }
-    private val info = UpdateInfo("1.6.0", "https://github.com/giulianoprati/sbobina/releases/download/v1.6.0/Sbobina.apk", 500, sha)
+    private val info = UpdateInfo("1.6.0", "https://github.com/giulianoprati/verba/releases/download/v1.6.0/Verba.apk", 500, sha)
 
     private class Fake(val write: (File) -> Unit) : Downloader {
         var calls = 0
@@ -29,9 +29,9 @@ class UpdateDownloaderTest {
     @Test fun returns_the_apk_when_size_and_checksum_match() = runTest {
         val dir = tmp.newFolder()
         val f = UpdateDownloader(dir, Fake { it.writeBytes(content) }).fetch(info) {}
-        assertEquals("Sbobina-1.6.0.apk", f.name)
+        assertEquals("Verba-1.6.0.apk", f.name)
         assertTrue(f.readBytes().contentEquals(content))
-        assertFalse(File(dir, "Sbobina-1.6.0.apk.part").exists())
+        assertFalse(File(dir, "Verba-1.6.0.apk.part").exists())
     }
 
     @Test fun rejects_and_deletes_a_tampered_file() = runTest {
@@ -49,7 +49,7 @@ class UpdateDownloaderTest {
         val dir = tmp.newFolder()
         val d = Fake { it.writeBytes(content.copyOf(100)); throw IOException("cut") }
         try { UpdateDownloader(dir, d).fetch(info) {}; fail() } catch (e: ModelDownloadException) {}
-        assertEquals(100L, File(dir, "Sbobina-1.6.0.apk.part").length())
+        assertEquals(100L, File(dir, "Verba-1.6.0.apk.part").length())
     }
 
     @Test fun an_already_downloaded_valid_apk_is_not_fetched_again() = runTest {

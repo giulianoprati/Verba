@@ -6,7 +6,7 @@
 
 Verba was previously called *Sbobina* (from the Italian verb *sbobinare*, "to transcribe a recording"); the GitHub repository and the APK file name keep the old name so existing installs can still update. The app is **multilingual**: the UI is available in **English** and **Italian** (it follows the device language, with English as the fallback), and Whisper transcribes Italian and many other spoken languages.
 
-[![Release](https://img.shields.io/github/v/release/giulianoprati/sbobina)](https://github.com/giulianoprati/sbobina/releases/latest)
+[![Release](https://img.shields.io/github/v/release/giulianoprati/verba)](https://github.com/giulianoprati/verba/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20(arm64)-3DDC84)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -27,7 +27,7 @@ Verba is a small, single-purpose app built on top of [whisper.cpp](https://githu
 
 ## Download
 
-Grab the latest signed APK from the [**Releases**](https://github.com/giulianoprati/sbobina/releases/latest) page.
+Grab the latest signed APK from the [**Releases**](https://github.com/giulianoprati/verba/releases/latest) page.
 
 Official APKs are signed with a certificate whose SHA-256 fingerprint is:
 
@@ -35,7 +35,7 @@ Official APKs are signed with a certificate whose SHA-256 fingerprint is:
 99:F7:84:48:5E:18:D8:E2:81:36:B9:0F:50:D6:8E:E9:28:35:43:7A:15:2F:F3:AD:ED:EC:D7:19:13:A3:82:2B
 ```
 
-Check it with `apksigner verify --print-certs Sbobina.apk` (Android SDK build-tools) before installing. The fingerprint is published in the repository rather than next to the APK, so replacing the download is not enough to fake it.
+Check it with `apksigner verify --print-certs Verba.apk` (Android SDK build-tools) before installing. The fingerprint is published in the repository rather than next to the APK, so replacing the download is not enough to fake it.
 
 Requirements: Android 10+ (API 29), 64-bit ARM (`arm64-v8a`) — practically every phone since ~2017. Free space for the model (190–570 MB) and a few GB of RAM.
 
@@ -154,7 +154,7 @@ then run `./gradlew :app:assembleRelease`. Without `keystore.properties` the rel
 
 ## In-app updates
 
-At most once every 24 hours, when the app opens, it asks `api.github.com` for the latest release of this repository (GitHub sees the phone's IP address and the app name; nothing else is sent). If a newer version exists, a dialog shows the installed and the new version. *Update* downloads `Sbobina.apk` from this repository's release downloads, checks its size and SHA-256 against the release, and opens the Android installer, where you always confirm. The first time, Android asks you to allow Sbobina to install apps. Android refuses the update unless it is signed with the same certificate as the installed app, so model and history are kept and a tampered APK cannot replace the app. There is no setting to turn the check off.
+At most once every 24 hours, when the app opens, it asks `api.github.com` for the latest release of this repository (GitHub sees the phone's IP address and the app name; nothing else is sent). If a newer version exists, a dialog shows the installed and the new version. *Update* downloads `Verba.apk` from this repository's release downloads, checks its size and SHA-256 against the release, and opens the Android installer, where you always confirm. The first time, Android asks you to allow Verba to install apps. Android refuses the update unless it is signed with the same certificate as the installed app, so model and history are kept and a tampered APK cannot replace the app. There is no setting to turn the check off.
 
 ## Privacy
 

@@ -7,7 +7,7 @@
 
 **This version must be installed by hand** over 1.5.2 or earlier; from here on, updates arrive from the app.
 
-Full list: [CHANGELOG.md](https://github.com/giulianoprati/sbobina/blob/master/CHANGELOG.md)
+Full list: [CHANGELOG.md](https://github.com/giulianoprati/verba/blob/master/CHANGELOG.md)
 
 ### Install
 Android 10+, arm64. Download `Sbobina.apk`, allow "Install unknown apps", open it and download the model once (Wi-Fi recommended). Updates over the previous version keep your model and history.

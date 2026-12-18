@@ -13,7 +13,7 @@ class UpdateDownloader(private val dir: File, private val downloader: Downloader
 
     suspend fun fetch(info: UpdateInfo, onProgress: (Float) -> Unit): File {
         dir.mkdirs()
-        val target = File(dir, "Sbobina-${info.versionName}.apk")
+        val target = File(dir, "Verba-${info.versionName}.apk")
         val part = File(target.path + ".part")
         if (target.isFile && target.length() == info.sizeBytes && sha256Of(target) == info.sha256) return target
         target.delete()

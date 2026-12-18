@@ -12,14 +12,14 @@ data class UpdateInfo(
     val sha256: String,
 )
 
-const val RELEASES_API = "https://api.github.com/repos/giulianoprati/sbobina/releases/latest"
-const val APK_ASSET_NAME = "Sbobina.apk"
+const val RELEASES_API = "https://api.github.com/repos/giulianoprati/verba/releases/latest"
+const val APK_ASSET_NAME = "Verba.apk"
 
 // The APK is only ever fetched from this repository's release downloads, whatever the API answers.
-private const val APK_URL_PREFIX = "https://github.com/giulianoprati/sbobina/releases/download/"
+private const val APK_URL_PREFIX = "https://github.com/giulianoprati/verba/releases/download/"
 
 object UpdateParser {
-    private val BODY_SHA = Regex("""SHA-256 of `Sbobina\.apk`:\s*`([0-9a-fA-F]{64})`""")
+    private val BODY_SHA = Regex("""SHA-256 of `Verba\.apk`:\s*`([0-9a-fA-F]{64})`""")
     private val HEX64 = Regex("[0-9a-f]{64}")
 
     /** Null for anything that cannot be installed safely: draft, pre-release, no APK, no checksum, foreign URL. */
@@ -75,7 +75,7 @@ class GitHubReleaseSource : ReleaseSource {
             connectTimeout = 10_000
             readTimeout = 10_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "Sbobina-update-check")
+            setRequestProperty("User-Agent", "Verba-update-check")
         }
         try {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw java.io.IOException("HTTP ${conn.responseCode}")

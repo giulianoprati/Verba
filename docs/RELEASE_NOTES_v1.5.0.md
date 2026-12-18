@@ -11,7 +11,7 @@ Offline transcription of WhatsApp voice notes, powered by whisper.cpp. Share an 
 - Transcriptions saved before this version keep their original statistics text (Italian).
 - The crash-report log stays in Italian (technical log for the developers).
 
-Full list: [CHANGELOG.md](https://github.com/giulianoprati/sbobina/blob/master/CHANGELOG.md)
+Full list: [CHANGELOG.md](https://github.com/giulianoprati/verba/blob/master/CHANGELOG.md)
 
 ### Install
 Android 10+, arm64. Download `Sbobina.apk`, allow "Install unknown apps", open it and download the model once (Wi-Fi recommended). Updates over the previous version keep your model and history.
