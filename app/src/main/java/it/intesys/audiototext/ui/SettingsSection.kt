@@ -1,6 +1,16 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package it.intesys.audiototext.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import it.intesys.audiototext.model.ModelSpec
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -106,5 +116,52 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
                 null
             },
         )
+    }
+}
+
+/**
+ * The Settings bottom sheet shared by the work screen and the home screen: the two switches, the
+ * model picker when there is more than one model, and the app version at the bottom.
+ */
+@Composable
+internal fun SettingsSheet(
+    onDismiss: () -> Unit,
+    hapticsEnabled: Boolean,
+    onHapticsChanged: (Boolean) -> Unit,
+    expireAudioEnabled: Boolean,
+    onExpireAudioChange: (Boolean) -> Unit,
+    models: List<ModelSpec>,
+    selectedModel: ModelSpec,
+    modelPickerEnabled: Boolean,
+    onSelectModel: (ModelSpec) -> Unit,
+    versionLabel: String,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                stringResource(R.string.settings),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
+            )
+            SettingsSection(
+                hapticsEnabled = hapticsEnabled,
+                onHapticsChanged = onHapticsChanged,
+                expireAudioEnabled = expireAudioEnabled,
+                onExpireAudioChange = onExpireAudioChange,
+            )
+            if (models.size > 1) {
+                ModelPicker(models, selectedModel, modelPickerEnabled, onSelectModel)
+            }
+            Text(
+                versionLabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
     }
 }

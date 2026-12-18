@@ -56,7 +56,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -212,25 +211,18 @@ fun MainScreen(
     }
 
     if (settingsOpen) {
-        ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    stringResource(R.string.settings),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
-                )
-                SettingsSection(
-                    hapticsEnabled = hapticsEnabled,
-                    onHapticsChanged = onHapticsChanged,
-                    expireAudioEnabled = expireAudioEnabled,
-                    onExpireAudioChange = onExpireAudioChange,
-                )
-            }
-        }
+        SettingsSheet(
+            onDismiss = { settingsOpen = false },
+            hapticsEnabled = hapticsEnabled,
+            onHapticsChanged = onHapticsChanged,
+            expireAudioEnabled = expireAudioEnabled,
+            onExpireAudioChange = onExpireAudioChange,
+            models = models,
+            selectedModel = selectedModel,
+            modelPickerEnabled = pickerEnabled,
+            onSelectModel = onSelectModel,
+            versionLabel = versionLabel,
+        )
     }
 }
 
@@ -558,7 +550,7 @@ private fun ResultCard(state: UiState.Done, modifier: Modifier) {
 }
 
 @Composable
-private fun ModelPicker(
+internal fun ModelPicker(
     models: List<ModelSpec>,
     selected: ModelSpec,
     enabled: Boolean,
