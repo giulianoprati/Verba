@@ -656,7 +656,7 @@ class MainViewModelTest {
         val dir = tmp.newFolder()
         val vault = AudioVault(dir)
         val failing = object : AudioStore by vault {
-            override fun commit(working: File, id: String): Boolean { vault.discard(working); return false }
+            override fun commit(working: File, id: String): Boolean = false
         }
         val v = vm(loader = keepingLoader(), audio = failing)
         v.transcribeAudio()
@@ -667,10 +667,12 @@ class MainViewModelTest {
     }
 
     @Test fun throwing_commit_still_saves_the_entry_and_notifies() {
-        val throwing = object : AudioStore by AudioStore.None {
+        val dir = tmp.newFolder()
+        val throwing = object : AudioStore by AudioVault(dir) {
             override fun commit(working: File, id: String): Boolean = throw IOException("boom")
         }
         vm(loader = keepingLoader(), audio = throwing).transcribeAudio()
+        assertEquals(emptyList<String>(), leftovers(dir))
         assertEquals(history.entries.value, resultsReady)
         assertEquals(1, resultsReady.size)
     }
