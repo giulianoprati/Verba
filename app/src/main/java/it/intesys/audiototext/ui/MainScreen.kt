@@ -518,7 +518,7 @@ private fun StatusCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun IndeterminateWavy() {
+internal fun IndeterminateWavy() {
     LinearWavyProgressIndicator(
         Modifier.fillMaxWidth().semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
     )

@@ -165,13 +165,6 @@ private fun StatusBlock(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun IndeterminateWavy() {
-    LinearWavyProgressIndicator(
-        Modifier.fillMaxWidth().semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-    )
-}
-
-@Composable
 private fun OpenInAppButton(onOpenInApp: () -> Unit, primary: Boolean) =
     SheetButton(onOpenInApp, stringResource(R.string.sheet_open_in_app), primary)
 
