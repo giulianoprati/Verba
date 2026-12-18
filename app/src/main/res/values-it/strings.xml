@@ -3,6 +3,8 @@
     <string name="history">Cronologia</string>
     <string name="history_count">Cronologia (%1$d)</string>
     <string name="statistics">Statistiche</string>
+    <string name="settings">Impostazioni</string>
+    <string name="more_options">Altre opzioni</string>
     <string name="share_audio_hint">Condividi un vocale con questa app per trascriverlo</string>
     <string name="shared_audio_default">Vocale condiviso</string>
     <string name="model_needs_download">Serve scaricare il modello «%1$s» (una sola volta). Usa una rete Wi-Fi.</string>

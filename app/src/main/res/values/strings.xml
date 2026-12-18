@@ -5,6 +5,8 @@
     <string name="history">History</string>
     <string name="history_count">History (%1$d)</string>
     <string name="statistics">Statistics</string>
+    <string name="settings">Settings</string>
+    <string name="more_options">More options</string>
     <string name="share_audio_hint">Share a voice message with this app to transcribe it</string>
     <string name="shared_audio_default">Shared voice message</string>
     <string name="model_needs_download">The “%1$s” model needs to be downloaded (one time only). Use a Wi-Fi network.</string>
