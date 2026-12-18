@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -217,7 +218,7 @@ private fun audioLine(audio: AudioInfo?): String {
 }
 
 @Composable
-internal fun TranscribingBlock(state: UiState.Transcribing, onCancel: () -> Unit, hapticsEnabled: Boolean, modifier: Modifier) {
+internal fun TranscribingBlock(state: UiState.Transcribing, onCancel: () -> Unit, hapticsEnabled: Boolean, modifier: Modifier, compact: Boolean = false) {
     HapticOnNewText(state.partialText, hapticsEnabled)
     val elapsed by produceState(0L, state.startedAtMs) {
         while (true) {
@@ -252,7 +253,9 @@ internal fun TranscribingBlock(state: UiState.Transcribing, onCancel: () -> Unit
         val scroll = rememberScrollState()
         // keep the newest text in view while it streams in
         LaunchedEffect(state.partialText) { scroll.animateScrollTo(scroll.maxValue) }
-        SelectionContainer(Modifier.weight(1f).verticalScroll(scroll)) {
+        SelectionContainer(
+            (if (compact) Modifier.heightIn(max = 200.dp) else Modifier.weight(1f)).verticalScroll(scroll),
+        ) {
             Text(state.partialText.trim(), style = MaterialTheme.typography.bodyLarge)
         }
         OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }

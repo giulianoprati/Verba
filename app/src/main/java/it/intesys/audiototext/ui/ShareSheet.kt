@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -55,8 +54,7 @@ fun ShareSheetContent(
         }
         when (state) {
             is UiState.Transcribing ->
-                // TranscribingBlock weights its text area, so it needs a bounded height.
-                TranscribingBlock(state, onCancel, hapticsEnabled, Modifier.fillMaxWidth().height(240.dp))
+                TranscribingBlock(state, onCancel, hapticsEnabled, Modifier.fillMaxWidth(), compact = true)
             UiState.Cancelling ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
