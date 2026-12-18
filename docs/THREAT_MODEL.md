@@ -72,10 +72,9 @@ flowchart LR
         CRASH[("crash/*.log")]
     end
 
-    EXT -- "F1 intent SEND / F12 OPEN_ENTRY" --> MA
+    EXT -- "F12 OPEN_ENTRY" --> MA
     EXT -- "F1 intent SEND" --> SS["ShareSheetActivity<br/>(esportata, sheet sopra l'app mittente)"]
     SS -- "F3 copia" --> CACHE
-    MA -- "F3 copia" --> CACHE
     CACHE -- "F4 decodifica" --> DEC
     DEC -- "F5 PCM 16 kHz" --> WH
     HF -- "F6 download" --> MM
@@ -91,7 +90,7 @@ flowchart LR
 | # | Flusso | Dati | Codice |
 |---|---|---|---|
 | F1 | App esterna → `ShareSheetActivity` | Intent `SEND` con URI scelto dal mittente; stessa guardia URI di prima, ora in `ShareIntents.kt`. `MainActivity` non riceve più condivisioni | `ShareSheetActivity`, `ShareIntents.kt` |
-| F2 | `MainActivity` → `MediaMetadataRetriever` | Nome e durata (parser su file non fidato) | `MainActivity.durationMs` |
+| F2 | `ShareSheetActivity` → `MediaMetadataRetriever` | Nome e durata (parser su file non fidato) | `ShareIntents.sharedAudioDurationMs` (chiamata da `ShareSheetActivity`) |
 | F3 | URI → `cache/share*.audio` | Copia completa dell'audio | `AudioDecoder.decode` |
 | F4 | Cache → `MediaExtractor` / `MediaCodec` | Decodifica in PCM 16 kHz mono | `AudioDecoder.decodeFile` |
 | F5 | PCM → JNI → whisper.cpp | Trascrizione, callback per segmento | `WhisperBridge`, `whisper_jni.cpp` |
@@ -121,7 +120,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 
 | ID | TB | STRIDE | Minaccia | Evidenza | Stato |
 |---|---|---|---|---|---|
-| T1 | TB1 | I, E | Confused deputy: URI `file://` o del nostro `FileProvider` aperti con i permessi di Sbobina | `handleShare` accetta solo `content://` e rifiuta l'authority `${applicationId}.logs` | Mitigata |
+| T1 | TB1 | I, E | Confused deputy: URI `file://` o del nostro `FileProvider` aperti con i permessi di Sbobina | `readSharedAudio`/`isAcceptableShareUri` (`ShareIntents.kt`, usate da `ShareSheetActivity`) accettano solo `content://` e rifiuta l'authority `${applicationId}.logs` | Mitigata |
 | T2 | TB1 | S, T | Un'app sostituisce il file in attesa o falsifica il nome mostrato | Da Android 10 le app in background non possono aprire activity; durante il lavoro i nuovi file sono ignorati | Mitigata |
 | T3 | TB1 | I | `OPEN_ENTRY` inviato da un'altra app apre una voce della cronologia | Serve l'UUID casuale; apre solo sullo schermo dell'utente (`HistoryViewModel.kt:30`) | Mitigata |
 | T4 | TB2 | E | File malevolo sfrutta un bug nei parser multimediali (classe Stagefright) | Nessuna difesa possibile nell'app. Con `minSdk 29` gli estrattori si aggiornano con gli aggiornamenti di sistema di Google Play e i codec software sono isolati | Accettata |
@@ -147,7 +146,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | T24 | TB3 | I | GitHub vede IP e uso di Sbobina a ogni controllo (al massimo ogni 24 ore) | Inerente al controllo; nessun identificativo inviato; dichiarato nel README | Accettata |
 | T25 | TB1 | I, E | Nuova activity esportata `ShareSheetActivity`: URI `file://` o del nostro `FileProvider` inviati da un'altra app | Stessa guardia di T1 (solo `content://`, authority `${applicationId}.logs` rifiutata), ora in `ShareIntents.kt`; `MainActivity` non accetta più `SEND` | Mitigata (da verificare su dispositivo) |
 | T26 | TB5 | I | Il testo trascritto è mostrato sopra un'altra app: screenshot o schermo condiviso mentre lo sheet è aperto | Nessuna mitigazione nuova; stesso rischio di T16 (il testo è già visibile in app) | Accettata |
-| T27 | — | D | Il lavoro prosegue senza UI visibile (sheet chiuso o app in background): consumo di batteria e CPU non percepito | `BusyService` in primo piano con notifica persistente e azione Annulla | Mitigata (da verificare su dispositivo) |
+| T27 | — | D | Il lavoro prosegue senza UI visibile (sheet chiuso o app in background): consumo di batteria e CPU non percepito | `BusyService` in primo piano con notifica persistente e azione Annulla (ferma la trascrizione, non il download del modello: durante un download la notifica non lo interrompe e l'utente deve usare l'app) | Mitigata (da verificare su dispositivo) |
 
 ## 7. Rischio e piano di mitigazione
 
@@ -158,7 +157,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | 3 | T13 | Bassa–Media | Medio | Medio | Cancellare `cache/share*.audio` in `SbobinaApp.onCreate`; riformulare R1 nel README |
 | 4 | T17 | Alta | Basso | Basso–Medio | `setPublicVersion` con una notifica senza nome del file |
 | 5 | T21 | Bassa | Alto | Basso–Medio | Registrare tag e commit upstream di whisper.cpp e uno script che confronta la copia con l'archivio ufficiale |
-| 6 | T1 | Bassa | Basso | Basso | In `handleShare` accettare solo `content://` e rifiutare l'authority `${applicationId}.logs` |
+| 6 | T1 | Bassa | Basso | Basso | In `readSharedAudio`/`isAcceptableShareUri` (`ShareIntents.kt`) accettare solo `content://` e rifiutare l'authority `${applicationId}.logs` |
 | 7 | T9 | Bassa | Basso | Basso | Interrompere il download quando supera `expectedBytes` |
 | 8 | T5 | Bassa | Basso | Basso | Limite di dimensione sulla copia in cache |
 | 9 | T15 | Media | Basso | Basso | `ClipDescription.EXTRA_IS_SENSITIVE` su API 33+ |

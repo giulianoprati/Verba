@@ -15,5 +15,8 @@ Controlli da eseguire a mano su un telefono reale con WhatsApp (`./gradlew :app:
 10. Tocca "Apri nell'app" appena finisce il lavoro: nessun crash anche se la voce non è ancora in cronologia.
 11. Spegni l'interruttore: nessuna vibrazione; si riaccende senza riavviare.
 12. Chiudi lo sheet **durante** la decodifica iniziale (primi secondi): la trascrizione deve comunque completarsi; se no, riferisci a Giuliano.
+13. "Apri nell'app" dallo sheet con modello non scaricato → download → Trascrivi: riesce (il permesso di lettura dell'URI viene inoltrato).
+14. "Annulla" dallo sheet o dalla notifica: lo sheet mostra "Trascrizione annullata" con il pulsante Trascrivi, non uno spinner.
+15. "Apri nell'app" durante una trascrizione: se il lavoro finisce con MainActivity a schermo, nessuna notifica "Trascrizione pronta".
 
 Nota: la costante aptica in `ui/Haptics.kt` (`CLOCK_TICK`) è provvisoria e va confermata o cambiata sul telefono (punto 2).
