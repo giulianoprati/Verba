@@ -126,6 +126,7 @@
     <!-- Notifications -->
     <string name="notif_channel_busy">Processing</string>
     <string name="notif_busy_text">Processing…</string>
+    <string name="notif_cancel">Cancel</string>
     <string name="notif_channel_results">Transcriptions ready</string>
     <string name="notif_result_title">Transcription ready</string>
 

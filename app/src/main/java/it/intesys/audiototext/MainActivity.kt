@@ -5,11 +5,9 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -35,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
-import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -47,16 +44,13 @@ import it.intesys.audiototext.ui.HistoryViewModel
 import it.intesys.audiototext.ui.MainScreen
 import it.intesys.audiototext.ui.MainViewModel
 import it.intesys.audiototext.ui.Screen
-import it.intesys.audiototext.ui.SharedAudio
 import it.intesys.audiototext.ui.StatsScreen
 import it.intesys.audiototext.ui.UiState
 import it.intesys.audiototext.update.UpdateDialog
 import it.intesys.audiototext.update.UpdateViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
@@ -230,49 +224,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        // Relaunched from Recents: the old share/notification intent must not run a second time.
+        // Relaunched from Recents: the old notification intent must not run a second time.
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         when (intent.action) {
-            Intent.ACTION_SEND -> handleShare(intent)
             ResultNotifier.ACTION_OPEN_ENTRY ->
                 intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let(history::openEntry)
-        }
-    }
-
-    private fun handleShare(intent: Intent) {
-        val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
-        // Confused-deputy guard: a share is a content:// grant from the sender. Never open file:// paths
-        // or our own FileProvider (crash logs) with this app's own permissions.
-        if (uri.scheme != "content" || uri.authority == "$packageName.logs") return
-        history.goMain()  // a new audio always lands on the main screen
-        // The audio is registered synchronously (a rotation cannot lose it); only the duration, which
-        // can take a while for some providers, arrives later. If the Activity dies first, the
-        // duration is simply filled in after decoding.
-        vm.onAudioReceived(SharedAudio(uri, displayName(uri)))
-        lifecycleScope.launch {
-            val duration = withContext(Dispatchers.IO) { durationMs(uri) } ?: return@launch
-            vm.onAudioDurationKnown(uri, duration)
-        }
-    }
-
-    private fun displayName(uri: Uri): String = try {
-        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }
-    } catch (e: Exception) {
-        null
-    } ?: getString(R.string.shared_audio_default)
-
-    /** Duration from the file's metadata (no decoding); null if the format does not expose it. */
-    private fun durationMs(uri: Uri): Long? {
-        val r = MediaMetadataRetriever()
-        return try {
-            r.setDataSource(this, uri)
-            r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
-        } catch (e: Exception) {
-            null
-        } finally {
-            r.release()
         }
     }
 }

@@ -3,6 +3,7 @@ package it.intesys.audiototext
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -30,10 +31,18 @@ object BusyState {
 class BusyService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main)
     private var watcher: Job? = null
+    private var foregroundStarted = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Cancel tapped on the notification: already in the foreground, nothing to repost (BusyState.busy
+        // turning false stops us). If startForeground never ran (started via startForegroundService), fall
+        // through: it must be called within 5 seconds.
+        if (intent?.action == ACTION_CANCEL && foregroundStarted) {
+            (application as SbobinaApp).mainViewModel().onCancelClicked()
+            return START_NOT_STICKY
+        }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.notif_channel_busy), NotificationManager.IMPORTANCE_LOW))
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL)
@@ -41,8 +50,16 @@ class BusyService : Service() {
             .setContentTitle("Sbobina")
             .setContentText(getString(R.string.notif_busy_text))
             .setOngoing(true)
+            .addAction(
+                0, getString(R.string.notif_cancel),
+                PendingIntent.getService(
+                    this, 0, Intent(this, BusyService::class.java).setAction(ACTION_CANCEL),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
             .build()
         ServiceCompat.startForeground(this, 1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        foregroundStarted = true
 
         if (watcher?.isActive != true) {
             watcher = scope.launch {
@@ -63,7 +80,8 @@ class BusyService : Service() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val CHANNEL = "busy"
+    companion object {
+        const val ACTION_CANCEL = "it.intesys.audiototext.CANCEL_WORK"
+        private const val CHANNEL = "busy"
     }
 }

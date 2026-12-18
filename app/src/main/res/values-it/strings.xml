@@ -124,6 +124,7 @@
     <!-- Notifications -->
     <string name="notif_channel_busy">Elaborazione</string>
     <string name="notif_busy_text">Elaborazione in corso…</string>
+    <string name="notif_cancel">Annulla</string>
     <string name="notif_channel_results">Trascrizioni pronte</string>
     <string name="notif_result_title">Trascrizione pronta</string>
 
