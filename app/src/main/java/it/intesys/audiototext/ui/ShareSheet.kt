@@ -64,7 +64,8 @@ fun ShareSheetContent(
     ) {
         val jobRunning = state is UiState.Transcribing || state == UiState.Cancelling ||
             state is UiState.Downloading || state == UiState.Verifying
-        if (audio != null) AudioCard(audio)
+        // While another job runs, `audio` belongs to that job: don't show it as this share's file.
+        if (audio != null && !(busyWithOther && jobRunning)) AudioCard(audio)
         if (busyWithOther && jobRunning) {
             SheetNote(stringResource(R.string.sheet_busy_other))
         }

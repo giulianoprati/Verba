@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -100,7 +101,7 @@ fun HistoryListScreen(
         },
     ) { inner ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner),
+            Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner).imePadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -197,14 +198,19 @@ fun HistoryDetailScreen(
     audioFile: java.io.File? = null,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    // Keep the last non-null entry: after a delete the screen is still visible during the exit
+    // animation and must not flash "entry missing". A never-existing entry still shows the message.
+    var lastEntry by remember { mutableStateOf(entry) }
+    if (entry != null) lastEntry = entry
+    val shown = entry ?: lastEntry
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(entry?.fileName ?: stringResource(R.string.history), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(shown?.fileName ?: stringResource(R.string.history), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    if (entry != null) {
+                    if (shown != null) {
                         IconButton(onClick = { confirmDelete = true }) {
                             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
                         }
@@ -213,34 +219,31 @@ fun HistoryDetailScreen(
             )
         },
         bottomBar = {
-            if (entry != null) {
+            if (shown != null) {
                 ResultActions(
-                    entry.text.trim(),
+                    shown.text.trim(),
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
         },
     ) { inner ->
-        if (entry == null) {
+        if (shown == null) {
             Box(Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.Center) {
                 CenteredMessage(stringResource(R.string.entry_missing))
             }
             return@Scaffold
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner)) {
-            val headerMax = maxHeight * 0.4f
+            val metadataMax = maxHeight * 0.25f
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Metadata and player are capped and scroll, so the text below always keeps room.
-                Column(
-                    Modifier.fillMaxWidth().heightIn(max = headerMax).verticalScroll(rememberScrollState()).padding(top = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    MetadataCard(entry)
-                    if (audioFile != null && audioFile.exists()) PlayerCard(audioFile)
+                // Only the metadata is capped and scrolls; the player is always fully visible.
+                Column(Modifier.fillMaxWidth().heightIn(max = metadataMax).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+                    MetadataCard(shown)
                 }
+                if (audioFile != null && audioFile.exists()) PlayerCard(audioFile)
                 // The Box owns the weight so a very long text can never push Copy/Share off screen.
                 Card(
                     Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp),
@@ -248,7 +251,7 @@ fun HistoryDetailScreen(
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         SelectionContainer(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                            Text(entry.text.trim(), style = MaterialTheme.typography.bodyLarge)
+                            Text(shown.text.trim(), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
@@ -256,13 +259,13 @@ fun HistoryDetailScreen(
         }
     }
 
-    if (confirmDelete && entry != null) {
+    if (confirmDelete && shown != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_entry_title)) },
             text = { Text(stringResource(R.string.cannot_undo)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete(entry.id) }) {
+                TextButton(onClick = { confirmDelete = false; onDelete(shown.id) }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
