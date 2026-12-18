@@ -10,6 +10,12 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+import it.intesys.audiototext.audio.AudioVault
+import it.intesys.audiototext.history.HistoryStore
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -20,7 +26,19 @@ class HistoryViewModelTest {
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
 
+    @get:Rule val tmp = TemporaryFolder()
+
     private fun vm() = HistoryViewModel(store, dispatcher)
+
+    private fun vaultWithAudio(vararg ids: String): AudioVault {
+        val vault = AudioVault(tmp.newFolder())
+        ids.forEach { id ->
+            val w = vault.newWorkingFile()!!
+            w.writeBytes(byteArrayOf(1, 2, 3))
+            check(vault.commit(w, id))
+        }
+        return vault
+    }
 
     @Test fun starts_on_Main() = assertEquals(Screen.Main, vm().screen.value)
 
@@ -84,5 +102,38 @@ class HistoryViewModelTest {
         v.openEntry("a")
         v.goMain()
         assertEquals(Screen.Main, v.screen.value)
+    }
+
+    @Test fun delete_removes_the_entry_and_its_audio() {
+        val vault = vaultWithAudio("a", "b")
+        HistoryViewModel(store, dispatcher, vault).delete("a")
+        assertNull(vault.fileFor("a"))
+        assertNotNull(vault.fileFor("b"))
+    }
+
+    @Test fun clearAll_removes_every_audio() {
+        val vault = vaultWithAudio("a", "b")
+        HistoryViewModel(store, dispatcher, vault).clearAll()
+        assertNull(vault.fileFor("a"))
+        assertNull(vault.fileFor("b"))
+    }
+
+    @Test fun delete_of_an_entry_without_audio_is_fine() {
+        val vault = vaultWithAudio("b")
+        HistoryViewModel(store, dispatcher, vault).delete("a")
+        assertEquals(listOf("b"), store.entries.value.map { it.id })
+        assertNotNull(vault.fileFor("b"))
+    }
+
+    @Test fun audio_is_kept_when_deleting_the_entry_fails() {
+        val vault = vaultWithAudio("a")
+        val failing = object : HistoryStore by store {
+            override fun delete(id: String) = throw java.io.IOException("disk")
+            override fun clear() = throw java.io.IOException("disk")
+        }
+        val v = HistoryViewModel(failing, dispatcher, vault)
+        v.delete("a")
+        v.clearAll()
+        assertNotNull(vault.fileFor("a"))
     }
 }

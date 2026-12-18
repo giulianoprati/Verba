@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import it.intesys.audiototext.audio.AudioStore
+import it.intesys.audiototext.audio.AudioVault
 import it.intesys.audiototext.history.HistoryEntry
 import it.intesys.audiototext.history.HistoryStore
 import it.intesys.audiototext.history.HistoryStores
@@ -17,6 +19,7 @@ import kotlinx.coroutines.launch
 class HistoryViewModel(
     private val store: HistoryStore,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val audio: AudioStore = AudioStore.None,
 ) : ViewModel() {
     val entries: StateFlow<List<HistoryEntry>> = store.entries
 
@@ -42,17 +45,17 @@ class HistoryViewModel(
 
     fun delete(id: String) {
         if ((_screen.value as? Screen.Detail)?.id == id) _screen.value = Screen.History
-        viewModelScope.launch(ioDispatcher) { runCatching { store.delete(id) } }
+        viewModelScope.launch(ioDispatcher) { runCatching { store.delete(id); audio.delete(id) } }
     }
 
     fun clearAll() {
         if (_screen.value is Screen.Detail) _screen.value = Screen.History
-        viewModelScope.launch(ioDispatcher) { runCatching { store.clear() } }
+        viewModelScope.launch(ioDispatcher) { runCatching { store.clear(); audio.deleteAll() } }
     }
 
     class Factory(private val app: Application) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            HistoryViewModel(HistoryStores.get(app)) as T
+            HistoryViewModel(HistoryStores.get(app), audio = AudioVault.get(app)) as T
     }
 }
