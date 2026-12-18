@@ -5,8 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Changed
-- The app is now called **Verba**, with the subtitle "Audio message to text" ("Trascrizione messaggi audio" in Italian), shown under the title on the home screen. The GitHub repository is now `giulianoprati/Verba` and the release asset is `Verba.apk`; the in-app updater uses both. The package id is unchanged. **Copies of Sbobina already installed cannot update themselves to this release** (they only trust the old repository name): install the new APK once by hand.
+## [1.7.0] (build 11) — 2026-12-18
 
 ### Added
 - Share bottom sheet: sharing audio to Sbobina now opens a sheet over the sending app (e.g. WhatsApp). Transcription starts automatically, and the result can be copied, shared or opened in the app.
@@ -16,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Audio of new transcriptions is kept in the app's private storage so it can be replayed. Optional *Delete audio after 30 days* setting (off by default, asks for confirmation; the text is never deleted). Older entries have no audio.
 
 ### Changed
+- The app is now called **Verba**, with the subtitle "Audio message to text" ("Trascrizione messaggi audio" in Italian), shown under the title on the home screen. The GitHub repository is now `giulianoprati/Verba` and the release asset is `Verba.apk`; the in-app updater uses both. The package id is unchanged. **Copies of Sbobina already installed cannot update themselves to this release** (they only trust the old repository name): install the new APK once by hand.
 - The history is now the home screen: at rest the app opens straight on the list of past transcriptions, grouped by day (Today, Yesterday, then the date), with search. The model and version pickers moved into ⋮ → Settings. The list is still reachable from the work screens through the history icon. Going back from an entry opened on the home returns to the home; launching from the app icon clears an outcome left by the share sheet (a finished result, or a cancelled or failed one) so it does not hide the list, and going back from an entry opened from the result notification returns to the list.
 - Closing the app or the sheet no longer cancels a transcription in progress.
 - Shares no longer open the full-screen app.
