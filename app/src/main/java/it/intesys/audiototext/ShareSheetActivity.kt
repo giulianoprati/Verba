@@ -83,7 +83,7 @@ class ShareSheetActivity : ComponentActivity() {
                 val hapticPrefs = remember { HapticPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
                 ModalBottomSheet(
                     onDismissRequest = { finish() },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                 ) {
                     ShareSheetContent(
                         state = state,

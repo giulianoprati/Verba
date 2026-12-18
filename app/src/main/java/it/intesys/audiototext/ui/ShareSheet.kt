@@ -41,7 +41,9 @@ fun ShareSheetContent(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (busyWithOther) {
+        val jobRunning = state is UiState.Transcribing || state == UiState.Cancelling ||
+            state is UiState.Downloading || state == UiState.Verifying
+        if (busyWithOther && jobRunning) {
             Text(stringResource(R.string.sheet_busy_other), style = MaterialTheme.typography.bodyMedium)
         }
         if (memoryWarning != null) {
@@ -54,7 +56,7 @@ fun ShareSheetContent(
         when (state) {
             is UiState.Transcribing ->
                 // TranscribingBlock weights its text area, so it needs a bounded height.
-                TranscribingBlock(state, onCancel, hapticsEnabled, Modifier.fillMaxWidth().height(360.dp))
+                TranscribingBlock(state, onCancel, hapticsEnabled, Modifier.fillMaxWidth().height(240.dp))
             UiState.Cancelling ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -91,15 +93,7 @@ fun ShareSheetContent(
             }
             is UiState.Error -> {
                 Text(state.message.asString(), color = MaterialTheme.colorScheme.error)
-                if (state.retry == Retry.TRANSCRIBE) {
-                    Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.sheet_retry))
-                    }
-                } else {
-                    Button(onClick = onOpenInApp, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.sheet_open_in_app))
-                    }
-                }
+                OpenInAppButton(onOpenInApp)
             }
         }
     }
