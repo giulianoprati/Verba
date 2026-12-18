@@ -38,6 +38,8 @@
 
     <!-- History -->
     <string name="back_description">Back</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
     <string name="history_search">Search transcriptions</string>
     <string name="history_empty">No transcriptions saved yet.</string>
     <string name="history_no_results">No results for “%1$s”.</string>

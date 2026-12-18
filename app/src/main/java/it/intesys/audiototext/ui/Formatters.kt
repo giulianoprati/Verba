@@ -53,6 +53,10 @@ object Formatters {
         locale: Locale = Locale.getDefault(),
     ): String = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", locale).withZone(zone).format(Instant.ofEpochMilli(ms))
 
+    /** "18 Dec 2026" / "18 dic 2026" in the given locale (the device's by default). */
+    fun day(day: java.time.LocalDate, locale: Locale = Locale.getDefault()): String =
+        DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(day)
+
     /** "ggml-large-v3-turbo-q5_0.bin" -> "large-v3-turbo-q5_0". */
     fun modelLabel(fileName: String): String = fileName.removePrefix("ggml-").removeSuffix(".bin")
 }
