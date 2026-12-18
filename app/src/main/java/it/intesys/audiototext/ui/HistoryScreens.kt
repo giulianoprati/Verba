@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,48 +51,78 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.intesys.audiototext.R
 import it.intesys.audiototext.history.HistoryEntry
 import it.intesys.audiototext.history.HistoryFilter
+import java.time.LocalDate
+import java.time.ZoneId
 
+/** The actions the history list offers when it is the app's home screen (statistics, settings). */
+class HomeActions(val onOpenStats: () -> Unit, val onOpenSettings: () -> Unit)
+
+/**
+ * The history list. With [home] it is the home screen at rest: "Sbobina" title, no back arrow,
+ * statistics and a menu with Settings; otherwise it is the history reached from the work screens.
+ */
 @Composable
 fun HistoryListScreen(
     entries: List<HistoryEntry>,
     onOpen: (String) -> Unit,
-    onBack: () -> Unit,
     onClearAll: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    home: HomeActions? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
     val filtered = remember(entries, query) { HistoryFilter.filter(entries, query) }
+    val zone = ZoneId.systemDefault()
+    val groups = remember(filtered, zone) { HistoryGrouping.group(filtered, zone) }
+    val today = LocalDate.now(zone)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.history)) },
-                navigationIcon = { BackButton(onBack) },
+                title = { Text(if (home != null) "Sbobina" else stringResource(R.string.history)) },
+                navigationIcon = { if (onBack != null) BackButton(onBack) },
                 actions = {
-                    if (entries.isNotEmpty()) {
+                    if (home != null) {
+                        IconButton(onClick = home.onOpenStats) {
+                            Icon(painterResource(R.drawable.ic_stats), contentDescription = stringResource(R.string.statistics))
+                        }
+                    }
+                    if (home != null || entries.isNotEmpty()) {
                         var menuOpen by remember { mutableStateOf(false) }
                         Box {
                             IconButton(onClick = { menuOpen = true }) {
                                 Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
                             }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.history_clear_all), color = MaterialTheme.colorScheme.error) },
-                                    leadingIcon = {
-                                        Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                                    },
-                                    onClick = { menuOpen = false; confirmClear = true },
-                                )
+                                if (home != null) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.settings)) },
+                                        leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                                        onClick = { menuOpen = false; home.onOpenSettings() },
+                                    )
+                                }
+                                if (entries.isNotEmpty()) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.history_clear_all), color = MaterialTheme.colorScheme.error) },
+                                        leadingIcon = {
+                                            Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                        },
+                                        onClick = { menuOpen = false; confirmClear = true },
+                                    )
+                                }
                             }
                         }
                     }
@@ -127,11 +158,17 @@ fun HistoryListScreen(
                 }
             }
             when {
-                entries.isEmpty() -> item(key = "empty") { CenteredMessage(stringResource(R.string.history_empty)) }
+                entries.isEmpty() -> item(key = "empty") {
+                    if (home != null) EmptyState() else CenteredMessage(stringResource(R.string.history_empty))
+                }
                 filtered.isEmpty() -> item(key = "noresults") {
                     CenteredMessage(stringResource(R.string.history_no_results, query.trim()))
                 }
-                else -> items(filtered, key = { it.id }) { e -> HistoryCard(e) { onOpen(e.id) } }
+                else -> groups.forEach { g ->
+                    // The first entry's id keeps the key unique even if a day ever appears twice.
+                    item(key = "day-${g.day}-${g.entries.first().id}") { DayHeader(g.day, today) }
+                    items(g.entries, key = { it.id }) { e -> HistoryCard(e) { onOpen(e.id) } }
+                }
             }
         }
     }
@@ -159,6 +196,22 @@ private fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_description))
     }
+}
+
+/** "Today", "Yesterday" or the date, above that day's cards; a heading for TalkBack navigation. */
+@Composable
+private fun DayHeader(day: LocalDate, today: LocalDate) {
+    val label = when (day) {
+        today -> stringResource(R.string.history_today)
+        today.minusDays(1) -> stringResource(R.string.history_yesterday)
+        else -> Formatters.day(day)
+    }
+    Text(
+        label,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp).semantics { heading() },
+    )
 }
 
 @Composable

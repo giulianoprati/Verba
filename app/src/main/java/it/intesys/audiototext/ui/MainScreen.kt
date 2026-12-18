@@ -405,7 +405,7 @@ internal fun AudioCard(audio: AudioInfo) {
 
 /** No audio yet: a friendly hint instead of an empty screen. */
 @Composable
-private fun EmptyState() {
+internal fun EmptyState() {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
