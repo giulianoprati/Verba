@@ -208,13 +208,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        AppVisibility.visible = true
+        AppVisibility.started()
         ResultNotifier.cancelShown(this)  // the user is here now: stale "ready" notifications are noise
     }
 
     override fun onStop() {
-        // A recreation (dark mode, font size...) is not the user leaving: keep counting as visible.
-        if (!isChangingConfigurations) AppVisibility.visible = false
+        // A recreation (dark mode, font size...) is not the user leaving: the count is kept.
+        AppVisibility.stopped(isChangingConfigurations)
         super.onStop()
     }
 
@@ -229,6 +229,7 @@ class MainActivity : ComponentActivity() {
         when (intent.action) {
             ResultNotifier.ACTION_OPEN_ENTRY ->
                 intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let(history::openEntry)
+            ResultNotifier.ACTION_SHOW_MAIN -> history.goMain()
         }
     }
 }

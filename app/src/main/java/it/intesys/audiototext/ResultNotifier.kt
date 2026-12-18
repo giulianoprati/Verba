@@ -13,9 +13,32 @@ import androidx.core.app.NotificationManagerCompat
 import it.intesys.audiototext.history.HistoryEntry
 import it.intesys.audiototext.ui.Formatters
 
-/** True while the Activity is on screen; set from onStart/onStop. */
+/**
+ * True while any of the app's Activities is started (main screen or share sheet). Counted, so that
+ * the hand-over between two Activities (sheet onPause, main onStart, sheet onStop) never reads as
+ * "app not visible".
+ */
 object AppVisibility {
-    @Volatile var visible = false
+    private var started = 0
+    private var pendingRecreations = 0
+
+    val visible: Boolean @Synchronized get() = started > 0
+
+    /** Call from onStart. */
+    @Synchronized
+    fun started() {
+        // The new instance after a configuration change takes over the count its predecessor kept.
+        if (pendingRecreations > 0) pendingRecreations-- else started++
+    }
+
+    /** Call from onStop; a configuration change is not the user leaving, so the count is kept. */
+    @Synchronized
+    fun stopped(changingConfigurations: Boolean) {
+        if (changingConfigurations) pendingRecreations++ else if (started > 0) started--
+    }
+
+    @Synchronized
+    internal fun reset() { started = 0; pendingRecreations = 0 }
 }
 
 /** "Transcription ready" notification, shown only when the user is not looking at the app. */
@@ -71,6 +94,7 @@ class ResultNotifier(private val context: Context) {
 
         const val CHANNEL = "results"
         const val ACTION_OPEN_ENTRY = "it.intesys.audiototext.OPEN_ENTRY"
+        const val ACTION_SHOW_MAIN = "it.intesys.audiototext.SHOW_MAIN"
         const val EXTRA_ENTRY_ID = "entry_id"
     }
 }

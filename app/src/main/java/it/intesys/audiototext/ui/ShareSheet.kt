@@ -55,10 +55,25 @@ fun ShareSheetContent(
             is UiState.Transcribing ->
                 // TranscribingBlock weights its text area, so it needs a bounded height.
                 TranscribingBlock(state, onCancel, hapticsEnabled, Modifier.fillMaxWidth().height(360.dp))
-            UiState.Cancelling, UiState.Idle, is UiState.Ready, is UiState.Downloading, UiState.Verifying ->
+            UiState.Cancelling ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
+            is UiState.Downloading, UiState.Verifying -> {
+                Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                OpenInAppButton(onOpenInApp)
+            }
+            // Nothing running and no result (e.g. after Cancel): never an endless spinner.
+            is UiState.Ready -> {
+                Text(stringResource(R.string.sheet_cancelled), style = MaterialTheme.typography.bodyLarge)
+                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.sheet_retry))
+                }
+                OpenInAppButton(onOpenInApp)
+            }
+            UiState.Idle -> OpenInAppButton(onOpenInApp)
             is UiState.Done -> {
                 SelectionContainer(Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                     Text(state.text, style = MaterialTheme.typography.bodyLarge)
@@ -78,7 +93,7 @@ fun ShareSheetContent(
                 Text(state.message.asString(), color = MaterialTheme.colorScheme.error)
                 if (state.retry == Retry.TRANSCRIBE) {
                     Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.update_retry))
+                        Text(stringResource(R.string.sheet_retry))
                     }
                 } else {
                     Button(onClick = onOpenInApp, modifier = Modifier.fillMaxWidth()) {
@@ -87,5 +102,12 @@ fun ShareSheetContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun OpenInAppButton(onOpenInApp: () -> Unit) {
+    Button(onClick = onOpenInApp, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sheet_open_in_app))
     }
 }

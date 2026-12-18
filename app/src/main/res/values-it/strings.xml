@@ -146,5 +146,7 @@
     <string name="haptics_label">Vibrazione durante la trascrizione</string>
     <string name="sheet_open_in_app">Apri nell\'app</string>
     <string name="sheet_needs_model">Scarica il modello vocale nell\'app per trascrivere</string>
+    <string name="sheet_cancelled">Trascrizione annullata</string>
+    <string name="sheet_retry">Trascrivi</string>
     <string name="sheet_busy_other">Un altro vocale è già in lavorazione</string>
 </resources>

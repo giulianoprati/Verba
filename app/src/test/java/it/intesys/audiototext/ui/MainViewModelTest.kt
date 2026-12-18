@@ -568,11 +568,20 @@ class MainViewModelTest {
     @Test fun the_same_audio_shared_again_while_transcribing_is_STARTED() {
         lateinit var v: MainViewModel
         var outcome: ShareOutcome? = null
-        v = vm(transcriber = FakeTranscriber { _, _ ->
-            outcome = v.onAudioShared(SharedAudio(handle = "uri", displayName = "vocale.opus")); "testo"
-        })
+        var stateDuring: UiState? = null
+        var loads = 0
+        v = vm(
+            loader = AudioLoader { _, _ -> loads++; speech16k },
+            transcriber = FakeTranscriber { _, _ ->
+                outcome = v.onAudioShared(SharedAudio(handle = "uri", displayName = "vocale.opus"))
+                stateDuring = v.state.value
+                "testo"
+            },
+        )
         v.onAudioShared(sharedAudio)
         assertEquals(ShareOutcome.STARTED, outcome)
+        assertTrue(stateDuring is UiState.Transcribing)
+        assertEquals(1, loads)
     }
 
     @Test fun done_carries_the_id_of_the_saved_entry() {

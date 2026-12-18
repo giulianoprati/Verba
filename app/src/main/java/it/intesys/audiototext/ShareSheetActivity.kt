@@ -1,6 +1,8 @@
 package it.intesys.audiototext
 
+import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -117,6 +119,14 @@ class ShareSheetActivity : ComponentActivity() {
             if (entryId != null) {
                 action = ResultNotifier.ACTION_OPEN_ENTRY
                 putExtra(ResultNotifier.EXTRA_ENTRY_ID, entryId)
+            } else {
+                action = ResultNotifier.ACTION_SHOW_MAIN
+            }
+            // The sender's read grant belongs to this Activity and dies with it: pass it on, since
+            // the main screen may read the audio again (after a model download, retry...).
+            readSharedAudio(this@ShareSheetActivity, this@ShareSheetActivity.intent)?.let {
+                clipData = ClipData.newRawUri("audio", it.handle as Uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         }
         startActivity(launch)
@@ -125,13 +135,13 @@ class ShareSheetActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        AppVisibility.visible = true
+        AppVisibility.started()
         ResultNotifier.cancelShown(this)
     }
 
     override fun onStop() {
-        // A recreation (dark mode, font size...) is not the user leaving: keep counting as visible.
-        if (!isChangingConfigurations) AppVisibility.visible = false
+        // A recreation (dark mode, font size...) is not the user leaving: the count is kept.
+        AppVisibility.stopped(isChangingConfigurations)
         super.onStop()
     }
 }
