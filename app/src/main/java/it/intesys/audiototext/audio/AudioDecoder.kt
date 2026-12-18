@@ -27,9 +27,10 @@ class AudioDecoder(private val context: Context) {
     }
 
     /** Decodes any audio the platform supports (incl. WhatsApp .opus) to mono 16 kHz float PCM. */
-    fun decode(uri: Uri, isCancelled: () -> Boolean = { false }): FloatArray {
+    fun decode(uri: Uri, isCancelled: () -> Boolean = { false }, keepCopyAt: File? = null): FloatArray {
         // The share permission on the URI may expire: copy to cache first.
-        val tmp = File.createTempFile("share", ".audio", context.cacheDir)
+        // With [keepCopyAt] the copy goes there and the caller owns it; otherwise it lives in cacheDir and is deleted here.
+        val tmp = keepCopyAt ?: File.createTempFile("share", ".audio", context.cacheDir)
         try {
             val input = try {
                 context.contentResolver.openInputStream(uri)
@@ -45,7 +46,7 @@ class AudioDecoder(private val context: Context) {
                 throw AudioDecodeException(UiText.Res(R.string.err_audio_decode), e)
             }
         } finally {
-            tmp.delete()
+            if (keepCopyAt == null) tmp.delete()
         }
     }
 

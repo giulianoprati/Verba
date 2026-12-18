@@ -4,6 +4,8 @@ import it.intesys.audiototext.R
 import it.intesys.audiototext.text.LocalizedException
 import it.intesys.audiototext.text.UiText
 import it.intesys.audiototext.audio.AudioDecodeException
+import it.intesys.audiototext.audio.AudioStore
+import it.intesys.audiototext.audio.AudioVault
 import it.intesys.audiototext.history.FakeHistoryStore
 import it.intesys.audiototext.history.HistoryEntry
 import it.intesys.audiototext.history.HistoryStore
@@ -76,13 +78,14 @@ class MainViewModelTest {
 
     private fun vm(
         models: ModelManager = models(),
-        loader: AudioLoader = AudioLoader { _, _ -> speech16k },
+        loader: AudioLoader = AudioLoader { _, _, _ -> speech16k },
         transcriber: Transcriber = FakeTranscriber { _, _ -> "ciao a tutti" },
         busy: (Boolean) -> Unit = {},
         historyStore: HistoryStore = history,
         choices: List<ModelSpec> = listOf(spec),
         chosen: MutableList<ModelSpec> = mutableListOf(),
         availableMemory: () -> Long = { Long.MAX_VALUE },
+        audio: AudioStore = AudioStore.None,
     ) = MainViewModel(
         choices = choices,
         onSpecChosen = { chosen += it },
@@ -92,6 +95,7 @@ class MainViewModelTest {
         models = models,
         initialSpec = spec,
         history = historyStore,
+        audioStore = audio,
         workDispatcher = dispatcher,
         onBusyChanged = busy,
         onResultReady = { resultsReady += it },
@@ -111,7 +115,7 @@ class MainViewModelTest {
     }
 
     @Test fun done_is_saved_to_history_with_all_fields() {
-        val v = vm(loader = AudioLoader { _, _ -> speech52s })
+        val v = vm(loader = AudioLoader { _, _, _ -> speech52s })
         v.transcribeAudio()
         val e = history.entries.value.single()
         assertEquals("id1", e.id)
@@ -128,7 +132,7 @@ class MainViewModelTest {
 
     @Test fun errors_are_not_saved_or_notified() {
         vm(transcriber = FakeTranscriber { _, _ -> "  " }).transcribeAudio()
-        vm(loader = AudioLoader { _, _ -> throw AudioDecodeException(UiText.Plain("x")) }).transcribeAudio()
+        vm(loader = AudioLoader { _, _, _ -> throw AudioDecodeException(UiText.Plain("x")) }).transcribeAudio()
         assertTrue(history.entries.value.isEmpty())
         assertTrue(resultsReady.isEmpty())
     }
@@ -169,7 +173,7 @@ class MainViewModelTest {
 
     @Test fun failing_notification_callback_does_not_crash_or_hide_the_result() {
         val v = MainViewModel(
-            loader = AudioLoader { _, _ -> speech16k },
+            loader = AudioLoader { _, _, _ -> speech16k },
             transcriber = FakeTranscriber { _, _ -> "ciao" },
             models = models(), initialSpec = spec, history = history,
             workDispatcher = dispatcher,
@@ -195,7 +199,7 @@ class MainViewModelTest {
         var seen = false
         var ran = false
         v = vm(
-            loader = AudioLoader { _, isCancelled -> v.onCancelClicked(); seen = isCancelled(); speech16k },
+            loader = AudioLoader { _, isCancelled, _ -> v.onCancelClicked(); seen = isCancelled(); speech16k },
             transcriber = FakeTranscriber { _, _ -> ran = true; "x" },
         )
         v.transcribeAudio()
@@ -279,7 +283,7 @@ class MainViewModelTest {
     @Test fun on_a_fresh_install_options_show_until_a_choice_is_made_even_if_it_is_the_default() {
         val chosen = mutableListOf<ModelSpec>()
         val v = MainViewModel(
-            loader = AudioLoader { _, _ -> speech16k },
+            loader = AudioLoader { _, _, _ -> speech16k },
             transcriber = FakeTranscriber { _, _ -> "x" },
             models = models(ready = false), initialSpec = spec, history = history,
             choices = listOf(spec, other), onSpecChosen = { chosen += it }, askModel = true,
@@ -322,7 +326,7 @@ class MainViewModelTest {
     }
 
     @Test fun missing_metadata_duration_is_filled_from_decoded_samples() {
-        val v = vm(loader = AudioLoader { _, _ -> speech52s })
+        val v = vm(loader = AudioLoader { _, _, _ -> speech52s })
         v.onAudioReceived(SharedAudio("uri", "v.opus", durationMs = null))
         assertNull(v.audio.value!!.durationMs)
         v.onTranscribeClicked()
@@ -341,7 +345,7 @@ class MainViewModelTest {
             l.onSegment(" a tutti", 52_000); snap()
             "ciao a tutti"
         }
-        v = vm(loader = AudioLoader { _, _ -> speech52s }, transcriber = t)
+        v = vm(loader = AudioLoader { _, _, _ -> speech52s }, transcriber = t)
         v.transcribeAudio()
 
         assertEquals(Phase.PREPARING, seen[0].phase)
@@ -358,7 +362,7 @@ class MainViewModelTest {
 
     @Test fun done_includes_text_and_stats() {
         val t = FakeTranscriber { _, _ -> nowMs += 18_000; "ciao a tutti" }
-        val v = vm(loader = AudioLoader { _, _ -> speech52s }, transcriber = t)
+        val v = vm(loader = AudioLoader { _, _, _ -> speech52s }, transcriber = t)
         v.transcribeAudio()
         assertEquals(
             UiState.Done("ciao a tutti", 18_000, 52_000, entryId = "id1"),
@@ -367,7 +371,7 @@ class MainViewModelTest {
     }
 
     @Test fun decode_failure_gives_Error_with_message() {
-        val v = vm(loader = AudioLoader { _, _ -> throw AudioDecodeException(UiText.Res(R.string.err_audio_format)) })
+        val v = vm(loader = AudioLoader { _, _, _ -> throw AudioDecodeException(UiText.Res(R.string.err_audio_format)) })
         v.transcribeAudio()
         assertEquals(UiState.Error(UiText.Res(R.string.err_audio_format)), v.state.value)
     }
@@ -380,7 +384,7 @@ class MainViewModelTest {
 
     @Test fun silent_audio_gives_Error_without_running_transcriber() {
         var ran = false
-        val v = vm(loader = AudioLoader { _, _ -> FloatArray(16000) }, transcriber = FakeTranscriber { _, _ -> ran = true; "x" })
+        val v = vm(loader = AudioLoader { _, _, _ -> FloatArray(16000) }, transcriber = FakeTranscriber { _, _ -> ran = true; "x" })
         v.transcribeAudio()
         assertEquals(UiState.Error(UiText.Res(R.string.err_no_speech)), v.state.value)
         assertFalse(ran)
@@ -399,7 +403,7 @@ class MainViewModelTest {
     }
 
     @Test fun out_of_memory_on_long_audio_gives_Error_not_crash() {
-        val v = vm(loader = AudioLoader { _, _ -> throw OutOfMemoryError() })
+        val v = vm(loader = AudioLoader { _, _, _ -> throw OutOfMemoryError() })
         v.transcribeAudio()
         assertEquals(UiState.Error(UiText.Res(R.string.err_audio_too_long)), v.state.value)
     }
@@ -531,7 +535,7 @@ class MainViewModelTest {
 
     @Test fun busy_callback_released_after_failure() {
         val calls = mutableListOf<Boolean>()
-        vm(loader = AudioLoader { _, _ -> throw AudioDecodeException(UiText.Plain("x")) }, busy = { calls += it }).transcribeAudio()
+        vm(loader = AudioLoader { _, _, _ -> throw AudioDecodeException(UiText.Plain("x")) }, busy = { calls += it }).transcribeAudio()
         assertEquals(listOf(true, false), calls)
     }
 
@@ -571,7 +575,7 @@ class MainViewModelTest {
         var stateDuring: UiState? = null
         var loads = 0
         v = vm(
-            loader = AudioLoader { _, _ -> loads++; speech16k },
+            loader = AudioLoader { _, _, _ -> loads++; speech16k },
             transcriber = FakeTranscriber { _, _ ->
                 outcome = v.onAudioShared(SharedAudio(handle = "uri", displayName = "vocale.opus"))
                 stateDuring = v.state.value
@@ -589,5 +593,110 @@ class MainViewModelTest {
         v.transcribeAudio()
         assertEquals("id1", (v.state.value as UiState.Done).entryId)
         assertEquals("id1", history.entries.value.single().id)
+    }
+
+    // ---- kept audio copy ----
+
+    private fun keepingLoader(samples: FloatArray = speech16k) = AudioLoader { _, _, keep ->
+        keep?.writeBytes(byteArrayOf(1, 2, 3)); samples
+    }
+
+    private fun leftovers(dir: File) = dir.listFiles().orEmpty().map { it.name }
+
+    @Test fun done_run_keeps_the_audio_under_the_entry_id() {
+        val dir = tmp.newFolder()
+        val vault = AudioVault(dir)
+        vm(loader = keepingLoader(), audio = vault).transcribeAudio()
+        assertEquals(listOf<Byte>(1, 2, 3), vault.fileFor("id1")!!.readBytes().toList())
+        assertEquals(listOf("id1.audio"), leftovers(dir))
+    }
+
+    @Test fun cancelled_run_leaves_no_audio() {
+        val dir = tmp.newFolder()
+        lateinit var v: MainViewModel
+        v = vm(
+            loader = keepingLoader(), audio = AudioVault(dir),
+            transcriber = FakeTranscriber { _, _ -> v.onCancelClicked(); "testo" },
+        )
+        v.transcribeAudio()
+        assertEquals(emptyList<String>(), leftovers(dir))
+    }
+
+    @Test fun silent_audio_leaves_no_audio() {
+        val dir = tmp.newFolder()
+        vm(loader = keepingLoader(FloatArray(16000)), audio = AudioVault(dir)).transcribeAudio()
+        assertEquals(emptyList<String>(), leftovers(dir))
+    }
+
+    @Test fun blank_text_leaves_no_audio() {
+        val dir = tmp.newFolder()
+        vm(loader = keepingLoader(), audio = AudioVault(dir), transcriber = FakeTranscriber { _, _ -> "  " }).transcribeAudio()
+        assertEquals(emptyList<String>(), leftovers(dir))
+    }
+
+    @Test fun loader_exception_leaves_no_audio() {
+        val dir = tmp.newFolder()
+        val loader = AudioLoader { _, _, keep ->
+            keep?.writeBytes(byteArrayOf(1)); throw AudioDecodeException(UiText.Plain("x"))
+        }
+        vm(loader = loader, audio = AudioVault(dir)).transcribeAudio()
+        assertEquals(emptyList<String>(), leftovers(dir))
+    }
+
+    @Test fun failed_history_save_leaves_no_audio_but_shows_the_text() {
+        val dir = tmp.newFolder()
+        val broken = FakeHistoryStore().apply { failOnAdd = true }
+        val v = vm(loader = keepingLoader(), audio = AudioVault(dir), historyStore = broken)
+        v.transcribeAudio()
+        assertTrue(v.state.value is UiState.Done)
+        assertEquals(emptyList<String>(), leftovers(dir))
+    }
+
+    @Test fun failed_commit_still_saves_the_entry_and_notifies() {
+        val dir = tmp.newFolder()
+        val vault = AudioVault(dir)
+        val failing = object : AudioStore by vault {
+            override fun commit(working: File, id: String): Boolean { vault.discard(working); return false }
+        }
+        val v = vm(loader = keepingLoader(), audio = failing)
+        v.transcribeAudio()
+        assertEquals(1, history.entries.value.size)
+        assertEquals(history.entries.value, resultsReady)
+        assertTrue(v.state.value is UiState.Done)
+        assertEquals(emptyList<String>(), leftovers(dir))
+    }
+
+    @Test fun throwing_commit_still_saves_the_entry_and_notifies() {
+        val throwing = object : AudioStore by AudioStore.None {
+            override fun commit(working: File, id: String): Boolean = throw IOException("boom")
+        }
+        vm(loader = keepingLoader(), audio = throwing).transcribeAudio()
+        assertEquals(history.entries.value, resultsReady)
+        assertEquals(1, resultsReady.size)
+    }
+
+    @Test fun no_working_file_still_saves_the_entry() {
+        val noFile = object : AudioStore by AudioStore.None {
+            override fun newWorkingFile(): File? = null
+        }
+        val v = vm(audio = noFile)
+        v.transcribeAudio()
+        assertEquals(1, history.entries.value.size)
+        assertEquals(history.entries.value, resultsReady)
+        assertTrue(v.state.value is UiState.Done)
+    }
+
+    @Test fun audio_exists_before_the_result_is_announced() {
+        val vault = AudioVault(tmp.newFolder())
+        var existed = false
+        val v = MainViewModel(
+            loader = keepingLoader(), transcriber = FakeTranscriber { _, _ -> "ciao" },
+            models = models(), initialSpec = spec, history = history, audioStore = vault,
+            workDispatcher = dispatcher,
+            onResultReady = { existed = vault.fileFor(it.id) != null },
+            newId = { "id1" }, now = { nowMs },
+        )
+        v.transcribeAudio()
+        assertTrue(existed)
     }
 }

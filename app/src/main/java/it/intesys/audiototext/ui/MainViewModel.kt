@@ -17,6 +17,8 @@ import it.intesys.audiototext.text.UiText
 import it.intesys.audiototext.BusyState
 import it.intesys.audiototext.ResultNotifier
 import it.intesys.audiototext.audio.AudioDecoder
+import it.intesys.audiototext.audio.AudioStore
+import it.intesys.audiototext.audio.AudioVault
 import it.intesys.audiototext.audio.SilenceDetector
 import it.intesys.audiototext.crash.CrashReporter
 import it.intesys.audiototext.crash.RunTrace
@@ -47,6 +49,7 @@ class MainViewModel(
     private val models: ModelManager,
     initialSpec: ModelSpec,
     private val history: HistoryStore,
+    private val audioStore: AudioStore = AudioStore.None,
     val choices: List<ModelSpec> = listOf(initialSpec),
     private val workDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val onBusyChanged: (Boolean) -> Unit = {},
@@ -183,9 +186,11 @@ class MainViewModel(
         )
         viewModelScope.launch(workDispatcher) {
             var pending: HistoryEntry? = null
+            // Copy of the shared bytes, left by the decoder; kept only if the entry is saved, discarded otherwise.
+            val working = runCatching { audioStore.newWorkingFile() }.getOrNull()
             val outcome: UiState = try {
                 trace.note("decodifica audio")
-                val samples = loader.load(current) { cancelRequested }
+                val samples = loader.load(current, { cancelRequested }, working)
                 val durationMs = samples.size / 16L  // 16 samples per millisecond at 16 kHz
                 trace.note("audio decodificato: ${samples.size} campioni (${durationMs / 1000} s), RAM libera=${availableMemory() shr 20} MB")
                 _audio.value = _audio.value?.let { if (it.durationMs == null) it.copy(durationMs = durationMs) else it }
@@ -238,10 +243,16 @@ class MainViewModel(
             }
             // Save and notify only a published result (a cancelled run leaves no trace). Neither a failed
             // save nor a failing notification may cost the user the text they waited for.
-            pending?.takeIf { published }?.let { entry ->
-                val saved = runCatching { history.add(entry) }.isSuccess
-                if (saved) runCatching { onResultReady(entry) }
+            // Order: (1) save the entry, (2) commit the audio under its id, (3) discard it in every other case,
+            // (4) notify, so the audio already exists when the user taps the notification.
+            val entry = pending?.takeIf { published }
+            val saved = entry != null && runCatching { history.add(entry) }.isSuccess
+            var committed = false
+            if (saved && working != null) {
+                committed = runCatching { audioStore.commit(working, entry!!.id) }.getOrDefault(false)
             }
+            if (!committed && working != null) runCatching { audioStore.discard(working) }
+            if (saved) runCatching { onResultReady(entry!!) }
         }
     }
 
@@ -303,7 +314,7 @@ class MainViewModel(
             val current = AtomicReference<ModelSpec>(initial)
             val crash = CrashReporter.get(app)
             val decoder = AudioDecoder(app)
-            val loader = AudioLoader { audio, isCancelled -> decoder.decode(audio.handle as Uri, isCancelled) }
+            val loader = AudioLoader { audio, isCancelled, keep -> decoder.decode(audio.handle as Uri, isCancelled, keep) }
             val notifier = ResultNotifier(app)
             val onBusy = { busy: Boolean ->
                 BusyState.busy.value = busy
@@ -315,6 +326,7 @@ class MainViewModel(
                 models = models,
                 initialSpec = initial,
                 history = HistoryStores.get(app),
+                audioStore = AudioVault.get(app),
                 choices = ModelKind.entries,
                 onBusyChanged = onBusy,
                 onResultReady = notifier::notifyIfInBackground,

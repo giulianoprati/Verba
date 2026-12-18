@@ -1,6 +1,7 @@
 package it.intesys.audiototext.ui
 
 import it.intesys.audiototext.text.UiText
+import java.io.File
 
 /** An audio shared into the app. [handle] is the platform URI; kept opaque so the ViewModel is JVM-testable. */
 class SharedAudio(val handle: Any, val displayName: String, val durationMs: Long? = null)
@@ -9,8 +10,11 @@ class SharedAudio(val handle: Any, val displayName: String, val durationMs: Long
 data class AudioInfo(val name: String, val durationMs: Long?, val sharedAtMs: Long)
 
 fun interface AudioLoader {
-    /** Decodes to 16 kHz mono floats; should stop early (throwing) once [isCancelled] turns true. */
-    fun load(audio: SharedAudio, isCancelled: () -> Boolean): FloatArray
+    /**
+     * Decodes to 16 kHz mono floats; should stop early (throwing) once [isCancelled] turns true.
+     * When [keepCopyAt] is given, a copy of the shared bytes is left there and is the caller's to commit or discard.
+     */
+    fun load(audio: SharedAudio, isCancelled: () -> Boolean, keepCopyAt: File?): FloatArray
 }
 
 /** Progress events from the speech engine, delivered on the engine's thread. */
