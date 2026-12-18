@@ -64,6 +64,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +86,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -250,8 +253,13 @@ private fun MainTopBar(
                 BadgedBox(
                     badge = {
                         if (historyCount > 0) {
-                            Badge(Modifier.clearAndSetSemantics {}) {
-                                Text(if (historyCount > 999) "999+" else historyCount.toString())
+                            // Tiny decoration of fixed size: ignore the system font scale so the digits are never
+                            // clipped at large text sizes (the count is already in the content description).
+                            val density = LocalDensity.current
+                            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+                                Badge(Modifier.clearAndSetSemantics {}) {
+                                    Text(if (historyCount > 999) "999+" else historyCount.toString())
+                                }
                             }
                         }
                     },

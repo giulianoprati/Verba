@@ -234,7 +234,7 @@ fun HistoryDetailScreen(
             return@Scaffold
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner)) {
-            val metadataMax = maxHeight * 0.25f
+            val metadataMax = maxHeight * 0.3f
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
