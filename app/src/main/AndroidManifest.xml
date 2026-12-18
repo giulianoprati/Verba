@@ -33,6 +33,20 @@
                 <data android:mimeType="audio/*" />
             </intent-filter>
         </activity>
+        <!-- Task attributes unverified on a device: check the 3 criteria of plan Task 1 (sheet over WhatsApp, back returns to WhatsApp chat, not in Recents) and adjust launchMode/taskAffinity if needed. -->
+        <activity
+            android:name=".ShareSheetActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="standard"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AudioToText.Sheet">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.logs"

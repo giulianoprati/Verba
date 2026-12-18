@@ -4,4 +4,10 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
     </style>
+    <!-- Translucent theme for the share bottom sheet shown over the sending app. -->
+    <style name="Theme.AudioToText.Sheet" parent="Theme.AudioToText">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
 </resources>
