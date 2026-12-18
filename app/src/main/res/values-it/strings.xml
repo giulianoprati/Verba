@@ -152,4 +152,8 @@
     <string name="sheet_cancelled">Trascrizione annullata</string>
     <string name="sheet_retry">Trascrivi</string>
     <string name="sheet_busy_other">Un altro vocale è già in lavorazione</string>
+    <string name="player_play">Riproduci</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_speed">Velocità di riproduzione</string>
+    <string name="player_unavailable">Audio non disponibile</string>
 </resources>

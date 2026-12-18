@@ -170,6 +170,7 @@ class MainActivity : ComponentActivity() {
                         entry = entries.firstOrNull { it.id == s.id },
                         onBack = { history.back() },
                         onDelete = history::delete,
+                        audioFile = remember(s.id) { AudioVault.get(applicationContext).fileFor(s.id) },
                     )
                 } }
             }
