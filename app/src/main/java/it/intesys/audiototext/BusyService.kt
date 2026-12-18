@@ -47,7 +47,7 @@ class BusyService : Service() {
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.notif_channel_busy), NotificationManager.IMPORTANCE_LOW))
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("Sbobina")
+            .setContentTitle("Verba")
             .setContentText(getString(R.string.notif_busy_text))
             .setOngoing(true)
             .addAction(

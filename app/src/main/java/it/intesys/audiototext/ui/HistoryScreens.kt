@@ -102,7 +102,20 @@ fun HistoryListScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
-                title = { Text(if (home != null) stringResource(R.string.app_name) else stringResource(R.string.history)) },
+                title = {
+                    if (home != null) {
+                        Column {
+                            Text(stringResource(R.string.app_name))
+                            Text(
+                                stringResource(R.string.app_tagline),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        Text(stringResource(R.string.history))
+                    }
+                },
                 navigationIcon = { if (onBack != null) BackButton(onBack) },
                 actions = {
                     if (home != null) {

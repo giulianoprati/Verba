@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name" translatable="false">Sbobina</string>
+    <string name="app_name" translatable="false">Verba</string>
+    <string name="app_tagline">Audio message to text</string>
 
     <!-- Main screen -->
     <string name="history">History</string>
@@ -106,10 +107,10 @@
 
     <!-- Crash report -->
     <string name="crash_title">The app closed unexpectedly</string>
-    <string name="crash_message">Last time Sbobina stopped working. You can send the log file to the developers to help fix the problem. It only contains technical data about the phone and the app: not the audio or the transcribed text.</string>
+    <string name="crash_message">Last time Verba stopped working. You can send the log file to the developers to help fix the problem. It only contains technical data about the phone and the app: not the audio or the transcribed text.</string>
     <string name="crash_send">Send the log</string>
     <string name="crash_close">Close</string>
-    <string name="crash_subject">Sbobina - crash log</string>
+    <string name="crash_subject">Verba - crash log</string>
 
     <!-- In-app update -->
     <string name="update_title">Update available</string>
@@ -118,7 +119,7 @@
     <string name="update_later">Later</string>
     <string name="update_downloading">Downloading the update… %1$d%%</string>
     <string name="update_cancel">Cancel</string>
-    <string name="update_ready">Update downloaded. If Android asks, allow Sbobina to install apps, then tap Install. Your model and history are kept.</string>
+    <string name="update_ready">Update downloaded. If Android asks, allow Verba to install apps, then tap Install. Your model and history are kept.</string>
     <string name="update_install">Install</string>
     <string name="update_retry">Retry</string>
     <string name="update_close">Close</string>

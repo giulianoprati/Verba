@@ -85,7 +85,7 @@ class CrashReporter(
         if (uncaught == null && exitList.firstOrNull()?.reason in BENIGN_REASONS) return null
 
         val text = buildString {
-            appendLine("== Sbobina: log di arresto anomalo ==")
+            appendLine("== Verba: log di arresto anomalo ==")
             appendLine(runCatching(header).getOrDefault("(info dispositivo non disponibili)"))
             appendLine()
             appendLine("-- Eccezione non gestita --")

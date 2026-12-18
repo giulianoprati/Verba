@@ -1,4 +1,6 @@
 <resources>
+    <string name="app_tagline">Trascrizione messaggi audio</string>
+
     <!-- Main screen -->
     <string name="history">Cronologia</string>
     <string name="history_count">Cronologia (%1$d)</string>
@@ -104,10 +106,10 @@
 
     <!-- Crash report -->
     <string name="crash_title">L\'app si è chiusa in modo inatteso</string>
-    <string name="crash_message">L\'ultima volta Sbobina si è interrotta. Puoi inviare il file di log a chi sviluppa l\'app per aiutare a risolvere il problema. Contiene solo dati tecnici del telefono e dell\'app: non l\'audio né i testi trascritti.</string>
+    <string name="crash_message">L\'ultima volta Verba si è interrotta. Puoi inviare il file di log a chi sviluppa l\'app per aiutare a risolvere il problema. Contiene solo dati tecnici del telefono e dell\'app: non l\'audio né i testi trascritti.</string>
     <string name="crash_send">Invia il log</string>
     <string name="crash_close">Chiudi</string>
-    <string name="crash_subject">Sbobina - log di arresto anomalo</string>
+    <string name="crash_subject">Verba - log di arresto anomalo</string>
 
     <!-- Aggiornamento in app -->
     <string name="update_title">Aggiornamento disponibile</string>
@@ -116,7 +118,7 @@
     <string name="update_later">Più tardi</string>
     <string name="update_downloading">Download dell\'aggiornamento… %1$d%%</string>
     <string name="update_cancel">Annulla</string>
-    <string name="update_ready">Aggiornamento scaricato. Se Android lo chiede, consenti a Sbobina di installare app, poi tocca Installa. Modello e cronologia vengono mantenuti.</string>
+    <string name="update_ready">Aggiornamento scaricato. Se Android lo chiede, consenti a Verba di installare app, poi tocca Installa. Modello e cronologia vengono mantenuti.</string>
     <string name="update_install">Installa</string>
     <string name="update_retry">Riprova</string>
     <string name="update_close">Chiudi</string>
