@@ -1,13 +1,10 @@
 package it.intesys.audiototext.ui
 
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HapticsTest {
-    @Test fun no_tick_when_disabled() = assertFalse(shouldTick("", "ciao", false))
-    @Test fun no_tick_for_empty_text() = assertFalse(shouldTick("", "  ", true))
-    @Test fun tick_when_new_text_appears() = assertTrue(shouldTick("ciao", "ciao a tutti", true))
-    @Test fun no_tick_when_text_is_unchanged() = assertFalse(shouldTick("ciao", "ciao", true))
-    @Test fun first_text_ticks() = assertTrue(shouldTick("", "ciao", true))
+    // Too fast is a buzz that drains the battery, too slow stops saying "still working".
+    @Test fun pulse_interval_is_between_one_and_five_seconds() =
+        assertTrue(PULSE_INTERVAL_MS in 1_000L..5_000L)
 }

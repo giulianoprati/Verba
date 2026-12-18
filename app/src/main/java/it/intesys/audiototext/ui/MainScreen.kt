@@ -219,7 +219,7 @@ private fun audioLine(audio: AudioInfo?): String {
 
 @Composable
 internal fun TranscribingBlock(state: UiState.Transcribing, onCancel: () -> Unit, hapticsEnabled: Boolean, modifier: Modifier, compact: Boolean = false) {
-    HapticOnNewText(state.partialText, hapticsEnabled)
+    HapticPulse(hapticsEnabled)
     val elapsed by produceState(0L, state.startedAtMs) {
         while (true) {
             value = System.currentTimeMillis() - state.startedAtMs

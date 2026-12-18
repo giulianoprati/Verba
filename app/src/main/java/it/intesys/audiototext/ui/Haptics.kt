@@ -1,15 +1,15 @@
 package it.intesys.audiototext.ui
 
 import android.content.SharedPreferences
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.delay
 
-/** A tick is due when haptics are on and new, non-blank text has appeared. */
-fun shouldTick(previous: String, current: String, enabled: Boolean): Boolean =
-    enabled && current.isNotBlank() && current != previous
+/** Gap between two pulses while a transcription is running. */
+const val PULSE_INTERVAL_MS = 2000L
 
 /** The "haptics" switch, persisted in the "settings" preferences file. */
 class HapticPrefs(private val prefs: SharedPreferences) {
@@ -20,14 +20,22 @@ class HapticPrefs(private val prefs: SharedPreferences) {
     private companion object { const val KEY = "haptics" }
 }
 
-/** One light tick each time [text] grows. CLOCK_TICK is provisional, to be confirmed on the device. */
+/**
+ * A short pulse every [PULSE_INTERVAL_MS] for as long as it is composed (i.e. while transcribing).
+ * Whisper hands over its text in blocks, so pulsing per segment is nearly silent on short audio;
+ * a steady pulse says "still working" instead. The constants are provisional, to be judged on the device.
+ */
 @Composable
-fun HapticOnNewText(text: String, enabled: Boolean) {
+fun HapticPulse(enabled: Boolean) {
     val view = LocalView.current
-    // Seeded with the first composition's text, so a rotation with the same text does not tick again.
-    val previous = remember { arrayOf(text) }
-    LaunchedEffect(text) {
-        if (shouldTick(previous[0], text, enabled)) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        previous[0] = text
+    LaunchedEffect(enabled) {
+        if (!enabled) return@LaunchedEffect
+        while (true) {
+            view.performHapticFeedback(
+                if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM
+                else HapticFeedbackConstants.CONTEXT_CLICK,
+            )
+            delay(PULSE_INTERVAL_MS)
+        }
     }
 }
