@@ -90,8 +90,8 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
             fresh.seekTo(pos)
             if (wasPlaying) {
                 fresh.start()
-                // keep the stored speed on the new player
-                fresh.playbackParams = PlaybackParams().setSpeed(storedSpeed)
+                // keep the stored speed on the new player (falls back to 1x if refused)
+                applySpeedTo(fresh)
             }
         } catch (t: Throwable) {
             runCatching { fresh.release() }
@@ -143,10 +143,23 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
         null
     }
 
-    /** Only called right after start() / while playing. */
+    /** Only called right after start() / while playing. Never throws. */
     private fun applySpeed() {
-        val mp = player ?: return
-        mp.playbackParams = PlaybackParams().setSpeed(storedSpeed)
+        applySpeedTo(player ?: return)
+    }
+
+    /**
+     * The platform can refuse a speed for some files (e.g. low sample rates: AudioTrack
+     * "setPlaybackRate failed (buffer size)"). Then fall back to 1x, so storedSpeed is always
+     * the speed really in effect. Never throws.
+     */
+    private fun applySpeedTo(mp: MediaPlayer) {
+        try {
+            mp.playbackParams = PlaybackParams().setSpeed(storedSpeed)
+        } catch (_: Throwable) {
+            storedSpeed = 1f
+            runCatching { mp.playbackParams = PlaybackParams().setSpeed(1f) }
+        }
     }
 
     private fun discardPlayer() {

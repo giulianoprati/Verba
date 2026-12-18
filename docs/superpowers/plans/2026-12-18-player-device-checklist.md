@@ -1,3 +1,4 @@
+| 4b | Con una registrazione a campionamento basso (es. WAV a 22 kHz) scegliere 2x: la riproduzione continua, ricade a 1x e il chip velocità mostra 1x. | |
 # Player: verifiche manuali su dispositivo
 
 Controlli da eseguire a mano su un Pixel con la build di `feat/player` (`./gradlew :app:installDebug`). Annotare l'esito di ogni riga nella colonna "Esito". Nessuno di questi controlli è ancora stato eseguito.

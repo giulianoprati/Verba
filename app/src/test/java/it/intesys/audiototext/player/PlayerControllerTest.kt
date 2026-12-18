@@ -12,6 +12,7 @@ private class FakeEngine : PlaybackEngine {
     var playFails = false
     var earpieceFails = false
     var speedFails = false
+    var refuseSpeedsAbove = Float.MAX_VALUE
     val calls = mutableListOf<String>()
     var earpieceCalls = mutableListOf<Boolean>()
     var currentPos = 0L
@@ -23,12 +24,16 @@ private class FakeEngine : PlaybackEngine {
     }
     override fun play() {
         if (playFails) throw IllegalStateException("bad")
+        if (speed > refuseSpeedsAbove) speed = 1f // refused when applied at start
         calls += "play"
     }
     override fun pause() { calls += "pause" }
     override fun seekTo(ms: Long) { calls += "seek:$ms"; currentPos = ms }
     override var speed: Float = 1f
-        set(v) { if (speedFails) throw IllegalStateException("bad"); field = v }
+        set(v) {
+            if (speedFails) throw IllegalStateException("bad")
+            field = if (v > refuseSpeedsAbove) 1f else v
+        }
     override val positionMs: Long get() = currentPos
     override fun setEarpiece(on: Boolean) { if (earpieceFails && on) throw IllegalStateException("bad"); earpieceCalls += on }
     override fun release() { released++ }
@@ -284,6 +289,31 @@ class PlayerControllerTest {
         c.setSpeed(2f)
         assertEquals(PlayerStatus.Failed, c.state.value.status)
         assertEquals("pause", engine.calls.last())
+    }
+
+    @Test fun a_refused_speed_falls_back_without_failing_and_is_not_saved() {
+        engine.refuseSpeedsAbove = 1.5f
+        val c = playing()
+        c.setSpeed(2f)
+        assertEquals(1f, c.state.value.speed)
+        assertEquals(PlayerStatus.Playing, c.state.value.status)
+        assertTrue(chosen.isEmpty())
+    }
+
+    @Test fun a_stored_speed_refused_at_play_ends_playing_at_1x() {
+        val c = opened(initialSpeed = 2f)
+        engine.refuseSpeedsAbove = 1.5f
+        c.togglePlay()
+        assertEquals(PlayerStatus.Playing, c.state.value.status)
+        assertEquals(1f, c.state.value.speed)
+        assertTrue(chosen.isEmpty())
+    }
+
+    @Test fun an_accepted_speed_is_applied_and_saved() {
+        val c = playing()
+        c.setSpeed(1.5f)
+        assertEquals(1.5f, c.state.value.speed)
+        assertEquals(listOf(1.5f), chosen)
     }
 
     @Test fun non_positive_duration_gives_Failed() {

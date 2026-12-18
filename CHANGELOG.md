@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Share bottom sheet: sharing audio to Sbobina now opens a sheet over the sending app (e.g. WhatsApp). Transcription starts automatically, and the result can be copied, shared or opened in the app.
 - Soft double-tap haptic heartbeat while transcribing, with a setting to turn it off.
 - *Cancel* action on the processing notification.
-- Player in the entry detail: play/pause, seek bar and five speeds (0.75x, 1x, 1.25x, 1.5x, 2x, pitch unchanged; the choice is remembered). Held to the ear it plays through the earpiece and the screen turns off; with headphones, Bluetooth or USB audio connected it never switches to the earpiece, pauses on incoming calls and stops when you leave the detail. Adds the `WAKE_LOCK` permission.
+- Player in the entry detail: play/pause, seek bar and five speeds (0.75x, 1x, 1.25x, 1.5x, 2x, pitch unchanged; the choice is remembered). If the system refuses a speed for a low-sample-rate recording, the player keeps playing at the last speed that works. Held to the ear it plays through the earpiece and the screen turns off; with headphones, Bluetooth or USB audio connected it never switches to the earpiece, pauses on incoming calls and stops when you leave the detail. Adds the `WAKE_LOCK` permission.
 - Audio of new transcriptions is kept in the app's private storage so it can be replayed. Optional *Delete audio after 30 days* setting (off by default, asks for confirmation; the text is never deleted). Older entries have no audio.
 
 ### Changed

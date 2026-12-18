@@ -95,7 +95,7 @@ class PlayerController(
         try {
             if (!focus.request { onFocusLost() }) return
             engine.play()
-            _state.value = _state.value.copy(status = PlayerStatus.Playing)
+            _state.value = _state.value.copy(status = PlayerStatus.Playing, speed = engine.speed)
             proximity.start { near -> onNear(near) }
             output.start { applyRoute() }
             applyRoute()
@@ -135,8 +135,10 @@ class PlayerController(
             fail()
             return
         }
-        _state.value = _state.value.copy(speed = speed)
-        onSpeedChosen(speed)
+        // the engine may have fallen back (platform refused this speed for this file)
+        val effective = engine.speed
+        _state.value = _state.value.copy(speed = effective)
+        if (effective == speed) onSpeedChosen(speed)
     }
 
     fun refreshPosition() {
@@ -195,7 +197,7 @@ class PlayerController(
         if (want == _state.value.earpiece) return
         try {
             engine.setEarpiece(want)
-            _state.value = _state.value.copy(earpiece = want)
+            _state.value = _state.value.copy(earpiece = want, speed = engine.speed)
         } catch (_: Throwable) {
             fail()
         }
