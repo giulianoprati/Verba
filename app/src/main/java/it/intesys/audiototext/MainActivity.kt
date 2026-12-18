@@ -11,26 +11,31 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntOffset
+import it.intesys.audiototext.ui.theme.SbobinaTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
@@ -74,14 +79,7 @@ class MainActivity : ComponentActivity() {
         val versionBase = "v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}) · ${BuildConfig.GIT_HASH}"
 
         setContent {
-            val dark = isSystemInDarkTheme()
-            val ctx = LocalContext.current
-            val scheme = when {
-                Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-                dark -> darkColorScheme()
-                else -> lightColorScheme()
-            }
-            MaterialTheme(colorScheme = scheme) {
+            SbobinaTheme {
                 val crashReport by vm.crashReport.collectAsState()
                 crashReport?.let { report ->
                     AlertDialog(
@@ -108,17 +106,37 @@ class MainActivity : ComponentActivity() {
                 )
                 val screen by history.screen.collectAsState()
                 val entries by history.entries.collectAsState()
-                BackHandler(enabled = screen != Screen.Main) { history.back() }
+                // Predictive back: the content shrinks with the gesture; committing it goes back one screen.
+                var backProgress by remember { mutableStateOf(0f) }
+                PredictiveBackHandler(enabled = screen != Screen.Main) { progress ->
+                    try {
+                        progress.collect { backProgress = it.progress }
+                        history.back()
+                    } finally {
+                        backProgress = 0f
+                    }
+                }
 
                 // Keeps each screen's remembered state (search text, scroll position) while another is shown.
                 val holder = rememberSaveableStateHolder()
-                val key = when (val k = screen) {
-                    Screen.Main -> "main"
-                    Screen.History -> "history"
-                    Screen.Stats -> "stats"
-                    is Screen.Detail -> "detail-${k.id}"
-                }
-                holder.SaveableStateProvider(key) { when (val s = screen) {
+                val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+                val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                AnimatedContent(
+                    targetState = screen,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        val scale = 1f - 0.1f * backProgress
+                        scaleX = scale
+                        scaleY = scale
+                    },
+                    transitionSpec = {
+                        val dir = if (depth(targetState) > depth(initialState)) 1 else -1
+                        (slideInHorizontally(spatial) { it * dir / 4 } + fadeIn(effects)) togetherWith
+                            (slideOutHorizontally(spatial) { -it * dir / 4 } + fadeOut(effects))
+                    },
+                    contentKey = { screenKey(it) },
+                    label = "screens",
+                ) { s ->
+                holder.SaveableStateProvider(screenKey(s)) { when (s) {
                     Screen.Main -> {
                         val state by vm.state.collectAsState()
                         val audio by vm.audio.collectAsState()
@@ -173,6 +191,7 @@ class MainActivity : ComponentActivity() {
                         audioFile = remember(s.id) { AudioVault.get(applicationContext).fileFor(s.id) },
                     )
                 } }
+                }
             }
         }
 
@@ -188,6 +207,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun depth(s: Screen): Int = when (s) {
+        Screen.Main -> 0
+        Screen.History, Screen.Stats -> 1
+        is Screen.Detail -> 2
+    }
+
+    private fun screenKey(s: Screen): String = when (s) {
+        Screen.Main -> "main"
+        Screen.History -> "history"
+        Screen.Stats -> "stats"
+        is Screen.Detail -> "detail-${s.id}"
     }
 
     /** Hands the .log file to whatever app the user picks (mail, chat, Drive...). */
