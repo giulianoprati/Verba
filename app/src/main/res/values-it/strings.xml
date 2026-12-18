@@ -143,4 +143,7 @@
         <item>Caffè? Ci vuole ancora un po\'.</item>
     </string-array>
     <string name="haptics_label">Vibrazione durante la trascrizione</string>
+    <string name="sheet_open_in_app">Apri nell\'app</string>
+    <string name="sheet_needs_model">Scarica il modello vocale nell\'app per trascrivere</string>
+    <string name="sheet_busy_other">Un altro vocale è già in lavorazione</string>
 </resources>

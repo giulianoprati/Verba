@@ -145,4 +145,7 @@
         <item>Coffee? It will still take a little while.</item>
     </string-array>
     <string name="haptics_label">Haptic feedback while transcribing</string>
+    <string name="sheet_open_in_app">Open in app</string>
+    <string name="sheet_needs_model">Download the speech model in the app to transcribe</string>
+    <string name="sheet_busy_other">Another voice message is already being transcribed</string>
 </resources>
