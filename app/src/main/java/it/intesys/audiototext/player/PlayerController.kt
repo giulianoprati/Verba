@@ -150,7 +150,7 @@ class PlayerController(
     /** Screen-off caused by the proximity sensor must not stop playback. */
     fun onHostStopped() {
         if (_state.value.status != PlayerStatus.Playing) return
-        if (_state.value.earpiece) return
+        if (nearNow) return // screen-off caused by the proximity lock
         pause()
     }
 

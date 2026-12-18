@@ -232,6 +232,15 @@ class PlayerControllerTest {
         assertEquals(0, prox.stops)
     }
 
+    @Test fun host_stopped_while_near_keeps_playing_even_with_headphones_connected() {
+        out.externalConnected = true
+        val c = playing()
+        prox.near(true)
+        c.onHostStopped()
+        assertEquals(PlayerStatus.Playing, c.state.value.status)
+        assertEquals(0, prox.stops)
+    }
+
     @Test fun focus_lost_pauses() {
         val c = playing()
         focus.lost!!.invoke()
