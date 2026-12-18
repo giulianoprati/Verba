@@ -82,6 +82,8 @@ class ShareSheetActivity : ComponentActivity() {
                         skipPartiallyExpanded = true,
                         confirmValueChange = { it != SheetValue.Hidden },
                     ),
+                    // No drag at all: the sheet would otherwise steal the text's scroll and bounce.
+                    sheetGesturesEnabled = false,
                     properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
                     shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
