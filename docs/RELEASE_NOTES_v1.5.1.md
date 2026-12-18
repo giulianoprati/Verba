@@ -10,7 +10,7 @@ Security and privacy hardening, from a threat-model review of the app. No change
 - Audio files with invalid sample-rate or channel data are rejected cleanly.
 - **Build integrity:** pinned Gradle checksum, dependency verification, a check that the bundled whisper.cpp is an unmodified official release, and the signing-certificate fingerprint published in the README.
 
-Full list: [CHANGELOG.md](https://github.com/giulianoprati/verba/blob/master/CHANGELOG.md)
+Full list: [CHANGELOG.md](https://github.com/giulianoprati/Verba/blob/master/CHANGELOG.md)
 
 ### Install
 Android 10+, arm64. Download `Sbobina.apk`, allow "Install unknown apps", open it and download the model once (Wi-Fi recommended). Updates over the previous version keep your model and history.

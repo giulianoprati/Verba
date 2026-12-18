@@ -6,7 +6,7 @@
 
 Verba was previously called *Sbobina* (from the Italian verb *sbobinare*, "to transcribe a recording"); the GitHub repository and the APK file name keep the old name so existing installs can still update. The app is **multilingual**: the UI is available in **English** and **Italian** (it follows the device language, with English as the fallback), and Whisper transcribes Italian and many other spoken languages.
 
-[![Release](https://img.shields.io/github/v/release/giulianoprati/verba)](https://github.com/giulianoprati/verba/releases/latest)
+[![Release](https://img.shields.io/github/v/release/giulianoprati/Verba)](https://github.com/giulianoprati/Verba/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20(arm64)-3DDC84)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -27,7 +27,7 @@ Verba is a small, single-purpose app built on top of [whisper.cpp](https://githu
 
 ## Download
 
-Grab the latest signed APK from the [**Releases**](https://github.com/giulianoprati/verba/releases/latest) page.
+Grab the latest signed APK from the [**Releases**](https://github.com/giulianoprati/Verba/releases/latest) page.
 
 Official APKs are signed with a certificate whose SHA-256 fingerprint is:
 

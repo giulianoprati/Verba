@@ -10,7 +10,7 @@ import org.junit.Test
 
 class UpdateCheckerTest {
     private val sha = "a".repeat(64)
-    private val url = "https://github.com/giulianoprati/verba/releases/download/v1.6.0/Verba.apk"
+    private val url = "https://github.com/giulianoprati/Verba/releases/download/v1.6.0/Verba.apk"
 
     private fun release(
         tag: String = "v1.6.0",

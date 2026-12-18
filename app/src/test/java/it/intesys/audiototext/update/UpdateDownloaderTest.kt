@@ -19,7 +19,7 @@ class UpdateDownloaderTest {
 
     private val content = ByteArray(500) { (it * 7).toByte() }
     private val sha = MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) }
-    private val info = UpdateInfo("1.6.0", "https://github.com/giulianoprati/verba/releases/download/v1.6.0/Verba.apk", 500, sha)
+    private val info = UpdateInfo("1.6.0", "https://github.com/giulianoprati/Verba/releases/download/v1.6.0/Verba.apk", 500, sha)
 
     private class Fake(val write: (File) -> Unit) : Downloader {
         var calls = 0

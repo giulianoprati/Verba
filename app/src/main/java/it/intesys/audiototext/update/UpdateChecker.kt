@@ -12,11 +12,11 @@ data class UpdateInfo(
     val sha256: String,
 )
 
-const val RELEASES_API = "https://api.github.com/repos/giulianoprati/verba/releases/latest"
+const val RELEASES_API = "https://api.github.com/repos/giulianoprati/Verba/releases/latest"
 const val APK_ASSET_NAME = "Verba.apk"
 
 // The APK is only ever fetched from this repository's release downloads, whatever the API answers.
-private const val APK_URL_PREFIX = "https://github.com/giulianoprati/verba/releases/download/"
+private const val APK_URL_PREFIX = "https://github.com/giulianoprati/Verba/releases/download/"
 
 object UpdateParser {
     private val BODY_SHA = Regex("""SHA-256 of `Verba\.apk`:\s*`([0-9a-fA-F]{64})`""")

@@ -11,7 +11,7 @@ Offline Italian transcription of WhatsApp voice notes, powered by whisper.cpp. S
 - History with search, "Transcription ready" notification, SHA-256 model verification.
 - Fix: native crash on Pixel 6/7 (Tensor G1/G2).
 
-Full list: [CHANGELOG.md](https://github.com/giulianoprati/verba/blob/master/CHANGELOG.md)
+Full list: [CHANGELOG.md](https://github.com/giulianoprati/Verba/blob/master/CHANGELOG.md)
 
 ### Install
 Android 10+, arm64. Download `Sbobina.apk`, allow "Install unknown apps", open it and download the model once (Wi-Fi recommended).
