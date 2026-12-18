@@ -50,7 +50,8 @@ class AudioVaultTest {
 
     @Test fun unsafe_ids_are_rejected() {
         val outside = File(tmp.root, "outside.audio").apply { writeBytes(byteArrayOf(9)) }
-        for (id in listOf("../history", "a/b", "", "x".repeat(65))) {
+        val history = File(tmp.root, "history.audio").apply { writeBytes(byteArrayOf(9)) }
+        for (id in listOf("../history", "../outside", "a/b", "", "x".repeat(65))) {
             val w = vault.newWorkingFile()!!
             w.writeBytes(byteArrayOf(1))
             assertFalse(vault.commit(w, id))
@@ -59,6 +60,7 @@ class AudioVaultTest {
             vault.delete(id)
         }
         assertTrue(outside.exists())
+        assertTrue(history.exists())
     }
 
     @Test fun delete_removes_only_that_audio() {

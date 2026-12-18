@@ -93,7 +93,7 @@ class AudioVault(private val dir: File) : AudioStore {
         n
     }.getOrDefault(0)
 
-    fun expire(entries: List<HistoryEntry>, olderThanMs: Long): Int {
+    fun expire(entries: List<HistoryEntry>, olderThanMs: Long): Int = runCatching {
         var n = 0
         for (e in entries) {
             if (e.transcribedAtMs < olderThanMs) {
@@ -101,8 +101,8 @@ class AudioVault(private val dir: File) : AudioStore {
                 if (runCatching { f.delete() }.getOrDefault(false)) n++
             }
         }
-        return n
-    }
+        n
+    }.getOrDefault(0)
 
     private fun isValidId(id: String) = ID_REGEX.matches(id)
 
