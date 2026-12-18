@@ -345,4 +345,46 @@ class PlayerControllerTest {
         c.refreshPosition()
         assertEquals(8_000L, c.state.value.positionMs)
     }
+
+    @Test fun `skipBy forward moves position`() {
+        val c = opened()
+        c.seekTo(20_000)
+        c.skipBy(10_000)
+        assertEquals(30_000L, c.state.value.positionMs)
+        assertTrue(engine.calls.contains("seek:30000"))
+    }
+
+    @Test fun `skipBy backward clamps at zero`() {
+        val c = opened()
+        c.seekTo(4_000)
+        c.skipBy(-10_000)
+        assertEquals(0L, c.state.value.positionMs)
+        assertTrue(engine.calls.contains("seek:0"))
+    }
+
+    @Test fun `skipBy forward clamps at duration`() {
+        val c = opened()
+        c.seekTo(55_000)
+        c.skipBy(10_000)
+        assertEquals(60_000L, c.state.value.positionMs)
+        assertTrue(engine.calls.contains("seek:60000"))
+    }
+
+    @Test fun `skipBy while playing uses engine position`() {
+        val c = playing()
+        engine.currentPos = 30_000
+        c.skipBy(10_000)
+        assertTrue(engine.calls.contains("seek:40000"))
+        assertEquals(40_000L, c.state.value.positionMs)
+    }
+
+    @Test fun `skipBy does nothing when failed`() {
+        engine.openFails = true
+        val c = controller()
+        c.open(File("a.m4a"))
+        c.skipBy(10_000)
+        assertEquals(PlayerStatus.Failed, c.state.value.status)
+        assertEquals(0L, c.state.value.positionMs)
+        assertTrue(engine.calls.none { it.startsWith("seek:") })
+    }
 }

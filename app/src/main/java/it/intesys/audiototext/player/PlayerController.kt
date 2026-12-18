@@ -127,6 +127,22 @@ class PlayerController(
         }
     }
 
+    /** Moves the position by [deltaMs] (negative goes back); limits and errors are handled by [seekTo]. */
+    fun skipBy(deltaMs: Long) {
+        val s = _state.value
+        val base = if (s.status == PlayerStatus.Playing) {
+            try {
+                engine.positionMs
+            } catch (_: Throwable) {
+                fail()
+                return
+            }
+        } else {
+            s.positionMs
+        }
+        seekTo(base + deltaMs)
+    }
+
     fun setSpeed(speed: Float) {
         if (released || speed !in PlayerSpeeds.ALL) return
         try {
