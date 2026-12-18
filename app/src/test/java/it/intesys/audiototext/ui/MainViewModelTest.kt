@@ -361,7 +361,7 @@ class MainViewModelTest {
         val v = vm(loader = AudioLoader { _, _ -> speech52s }, transcriber = t)
         v.transcribeAudio()
         assertEquals(
-            UiState.Done("ciao a tutti", 18_000, 52_000),
+            UiState.Done("ciao a tutti", 18_000, 52_000, entryId = "id1"),
             v.state.value,
         )
     }
@@ -539,5 +539,46 @@ class MainViewModelTest {
         val calls = mutableListOf<Boolean>()
         vm(models(ready = false), busy = { calls += it }).onDownloadModelClicked()
         assertEquals(listOf(true, false), calls)
+    }
+
+    @Test fun shared_audio_starts_transcribing_at_once_when_the_model_is_ready() {
+        val v = vm()
+        assertEquals(ShareOutcome.STARTED, v.onAudioShared(sharedAudio))
+        assertEquals("ciao a tutti", (v.state.value as UiState.Done).text)
+    }
+
+    @Test fun shared_audio_without_model_reports_NEEDS_MODEL_and_keeps_the_audio() {
+        val v = vm(models(ready = false))
+        assertEquals(ShareOutcome.NEEDS_MODEL, v.onAudioShared(sharedAudio))
+        assertEquals(UiState.NeedsModel, v.state.value)
+        assertEquals("vocale.opus", v.audio.value?.name)
+    }
+
+    @Test fun a_different_audio_shared_while_transcribing_is_BUSY_WITH_OTHER_and_changes_nothing() {
+        lateinit var v: MainViewModel
+        var outcome: ShareOutcome? = null
+        v = vm(transcriber = FakeTranscriber { _, _ ->
+            outcome = v.onAudioShared(SharedAudio(handle = "uri2", displayName = "altro.opus")); "testo"
+        })
+        v.onAudioShared(sharedAudio)
+        assertEquals(ShareOutcome.BUSY_WITH_OTHER, outcome)
+        assertEquals("vocale.opus", v.audio.value?.name)
+    }
+
+    @Test fun the_same_audio_shared_again_while_transcribing_is_STARTED() {
+        lateinit var v: MainViewModel
+        var outcome: ShareOutcome? = null
+        v = vm(transcriber = FakeTranscriber { _, _ ->
+            outcome = v.onAudioShared(SharedAudio(handle = "uri", displayName = "vocale.opus")); "testo"
+        })
+        v.onAudioShared(sharedAudio)
+        assertEquals(ShareOutcome.STARTED, outcome)
+    }
+
+    @Test fun done_carries_the_id_of_the_saved_entry() {
+        val v = vm()
+        v.transcribeAudio()
+        assertEquals("id1", (v.state.value as UiState.Done).entryId)
+        assertEquals("id1", history.entries.value.single().id)
     }
 }

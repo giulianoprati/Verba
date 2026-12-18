@@ -34,6 +34,9 @@ interface Transcriber {
     fun cancel()
 }
 
+/** What happened to an audio shared into the app. */
+enum class ShareOutcome { STARTED, NEEDS_MODEL, BUSY_WITH_OTHER }
+
 enum class Phase { PREPARING, VERIFYING_MODEL, LOADING_MODEL, TRANSCRIBING }
 
 enum class Retry { TRANSCRIBE, DOWNLOAD }
@@ -61,6 +64,6 @@ sealed interface UiState {
     ) : UiState
 
     data object Cancelling : UiState
-    data class Done(val text: String, val elapsedMs: Long, val audioMs: Long) : UiState
+    data class Done(val text: String, val elapsedMs: Long, val audioMs: Long, val entryId: String? = null) : UiState
     data class Error(val message: UiText, val retry: Retry = Retry.TRANSCRIBE) : UiState
 }

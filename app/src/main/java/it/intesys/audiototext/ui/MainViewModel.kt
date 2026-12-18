@@ -127,6 +127,15 @@ class MainViewModel(
         _state.value = if (models.isReady(_spec.value)) UiState.Ready(audio.displayName) else UiState.NeedsModel
     }
 
+    /** Entry point of the share sheet: receives the audio and starts transcribing it when possible. */
+    fun onAudioShared(audio: SharedAudio): ShareOutcome {
+        if (busy) return if (shared?.handle == audio.handle) ShareOutcome.STARTED else ShareOutcome.BUSY_WITH_OTHER
+        onAudioReceived(audio)
+        if (_state.value is UiState.NeedsModel) return ShareOutcome.NEEDS_MODEL
+        onTranscribeClicked()
+        return ShareOutcome.STARTED
+    }
+
     /** The duration is read off the main path; it only applies if it still belongs to the current audio. */
     fun onAudioDurationKnown(handle: Any, durationMs: Long) {
         if (shared?.handle != handle) return
@@ -158,12 +167,6 @@ class MainViewModel(
         if (current !is UiState.Transcribing) return
         cancelRequested = true  // set first: the engine polls it through the listener
         if (!_state.compareAndSet(current, UiState.Cancelling)) return onCancelClicked()
-        transcriber.cancel()
-    }
-
-    override fun onCleared() {
-        // Activity gone: stop the blocking native call instead of burning battery for nobody.
-        cancelRequested = true
         transcriber.cancel()
     }
 
@@ -206,7 +209,7 @@ class MainViewModel(
                                     elapsedMs = elapsedMs,
                                 )
                                 pending = entry  // saved only once the result is actually published
-                                UiState.Done(text, elapsedMs, durationMs)
+                                UiState.Done(text, elapsedMs, durationMs, entry.id)
                             }
                         }
                     }

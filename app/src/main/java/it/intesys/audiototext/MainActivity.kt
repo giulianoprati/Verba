@@ -56,7 +56,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
-    private val vm: MainViewModel by viewModels { MainViewModel.Factory(application) }
+    private val vm: MainViewModel by lazy { (application as SbobinaApp).mainViewModel() }
     private val history: HistoryViewModel by viewModels { HistoryViewModel.Factory(application) }
     private val updates: UpdateViewModel by viewModels { UpdateViewModel.Factory(application) }
 
