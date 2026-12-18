@@ -73,3 +73,22 @@ Controlli da eseguire a mano con la build di `feat/m3-expressive` (`./gradlew :a
 | R30 | Sheet di condivisione, risultato lungo con testo selezionabile: lo scorrimento annidato della scheda risultato funziona (si scorre il testo, non lo sheet per errore). | |
 | R31 | Dettaglio con file audio presente, telefono normale: la scheda del player è intera (riga play/pausa e pulsante velocità visibili) senza scorrere. Al 200% di carattere la scheda dei metadati scorre al suo interno ma il player resta intero. | |
 | R32 | Dettaglio: eliminare la voce non mostra mai, nemmeno per un istante, il testo "Questa trascrizione non esiste più." durante il ritorno alla cronologia. | |
+
+## Cronologia come home — verifiche su dispositivo
+
+Controlli da eseguire a mano con la build di `feat/history-home` (`./gradlew :app:installDebug`). Annotare l'esito di ogni riga nella colonna "Esito". Nessuno di questi controlli è ancora stato eseguito.
+
+| # | Controllo | Esito |
+|---|---|---|
+| R33 | Avvio dall'icona con cronologia piena: si vede subito la lista delle voci (barra superiore con statistiche e ⋮), senza passare da altre schermate. | |
+| R34 | Avvio dall'icona con cronologia vuota: compaiono il fiore e il messaggio di invito, senza barra di ricerca. | |
+| R35 | Avvio dall'icona dopo una trascrizione conclusa (risultato non ancora chiuso): si vede la lista, con la voce nuova in cima. | |
+| R36 | Aprire il risultato dalla notifica ("Apri nell'app" o notifica di risultato pronto): si vede ancora il risultato, non la lista. | |
+| R37 | Dettaglio aperto dalla home, poi freccia indietro: si torna alla home. Ripetere con il gesto indietro. | |
+| R38 | Dalla home: eliminare una voce dal dettaglio (si torna alla home, la voce non c'è più) e "Elimina tutta la cronologia" da ⋮ (dialogo di conferma, poi stato vuoto con fiore e messaggio). | |
+| R39 | Ricerca dalla home: filtra le voci (senza distinzione di accenti e maiuscole), il testo si può cancellare, nessun risultato mostra un messaggio chiaro. | |
+| R40 | ⋮ → Impostazioni: il foglio contiene la scelta del modello e la versione dell'app, oltre a vibrazione e scadenza audio; cambiare modello funziona. | |
+| R41 | Intestazioni di giorno "Oggi", "Ieri" e data per i giorni precedenti. Lasciare l'app in background oltre la mezzanotte e riaprirla: le etichette si aggiornano (le voci di "Oggi" diventano "Ieri"). | |
+| R42 | **Da verificare.** Toccare l'icona dell'app già in esecuzione in background (con un risultato concluso o una trascrizione in corso): dovrebbe mostrare la home con il suo stato attuale. L'azzeramento del risultato concluso avviene solo con un nuovo intent di lancio, quindi il comportamento qui potrebbe differire: annotare cosa si vede. | |
+| R43 | Dimensione carattere al 200% sulla home: titolo, icone della barra e intestazioni di giorno non sono tagliati; la lista scorre. | |
+| R44 | Tema chiaro: home, intestazioni di giorno, stato vuoto e foglio Impostazioni sono leggibili e con buon contrasto. | |
