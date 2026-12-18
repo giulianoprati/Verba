@@ -10,6 +10,8 @@ import java.io.File
 
 /**
  * One MediaPlayer at a time, synchronous prepare (files are small). Main thread only.
+ * Synchronous methods let MediaPlayer exceptions propagate to the caller (PlayerController
+ * catches them and fails); onError is only for asynchronous MediaPlayer error callbacks.
  * Earpiece routing uses setPreferredDevice. If it does not really route to the earpiece on
  * the phone, the plan documents a fallback (MODE_IN_COMMUNICATION + setCommunicationDevice on
  * API 31+, isSpeakerphoneOn=false on 29-30), which also needs MODIFY_AUDIO_SETTINGS: not done now.
@@ -23,6 +25,7 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
     private var playing = false
     private var released = false
     private var storedSpeed = 1f
+    private var lastPositionMs = 0L
 
     override var onCompleted: () -> Unit = {}
     override var onError: () -> Unit = {}
@@ -36,10 +39,13 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
         }
 
     override val positionMs: Long
-        get() = try {
-            player?.currentPosition?.toLong() ?: 0L
-        } catch (_: Throwable) {
-            0L
+        get() {
+            val mp = player ?: return lastPositionMs
+            return try {
+                mp.currentPosition.toLong().also { lastPositionMs = it }
+            } catch (_: Throwable) {
+                lastPositionMs
+            }
         }
 
     override fun open(file: File): Long {
@@ -47,6 +53,7 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
         this.file = file
         discardPlayer()
         playing = false
+        lastPositionMs = 0L
         val mp = build(earpiece)
         player = mp
         return mp.duration.toLong()
@@ -54,24 +61,21 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
 
     override fun play() {
         val mp = player ?: return
-        guard {
-            mp.start()
-            playing = true
-            applySpeed()
-        }
+        mp.start()
+        playing = true
+        applySpeed()
     }
 
     override fun pause() {
         val mp = player ?: return
-        guard {
-            if (mp.isPlaying) mp.pause()
-            playing = false
-        }
+        playing = false
+        if (mp.isPlaying) mp.pause()
     }
 
     override fun seekTo(ms: Long) {
         val mp = player ?: return
-        guard { mp.seekTo(ms.toInt()) }
+        mp.seekTo(ms.toInt())
+        lastPositionMs = ms
     }
 
     override fun setEarpiece(on: Boolean) {
@@ -79,19 +83,23 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
         if (on && findEarpiece() == null) return // no earpiece on this phone
         val src = file ?: return
         val old = player ?: run { earpiece = on; return }
-        guard {
-            val pos = old.currentPosition
-            val wasPlaying = playing
-            val fresh = build(on, src)
+        val pos = old.currentPosition
+        val wasPlaying = playing
+        val fresh = build(on, src)
+        try {
             fresh.seekTo(pos)
-            discardPlayer()
-            player = fresh
-            earpiece = on
             if (wasPlaying) {
                 fresh.start()
-                applySpeed()
+                // keep the stored speed on the new player
+                fresh.playbackParams = PlaybackParams().setSpeed(storedSpeed)
             }
+        } catch (t: Throwable) {
+            runCatching { fresh.release() }
+            throw t
         }
+        discardPlayer()
+        player = fresh
+        earpiece = on
     }
 
     override fun release() {
@@ -111,8 +119,15 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
             )
             mp.setDataSource(requireNotNull(src).path)
             if (earpiece) mp.setPreferredDevice(findEarpiece())
-            mp.setOnCompletionListener { guard { playing = false; onCompleted() } }
-            mp.setOnErrorListener { _, _, _ -> playing = false; onError(); true }
+            mp.setOnCompletionListener {
+                playing = false
+                onCompleted()
+            }
+            mp.setOnErrorListener { _, _, _ ->
+                playing = false
+                onError()
+                true
+            }
             mp.prepare()
         } catch (t: Throwable) {
             runCatching { mp.release() }
@@ -131,7 +146,7 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
     /** Only called right after start() / while playing. */
     private fun applySpeed() {
         val mp = player ?: return
-        guard { mp.playbackParams = PlaybackParams().setSpeed(storedSpeed) }
+        mp.playbackParams = PlaybackParams().setSpeed(storedSpeed)
     }
 
     private fun discardPlayer() {
@@ -140,14 +155,5 @@ class MediaPlayerEngine(context: Context) : PlaybackEngine {
         runCatching { mp.setOnCompletionListener(null) }
         runCatching { mp.setOnErrorListener(null) }
         runCatching { mp.release() }
-    }
-
-    private inline fun guard(block: () -> Unit) {
-        try {
-            block()
-        } catch (_: Throwable) {
-            playing = false
-            onError()
-        }
     }
 }
