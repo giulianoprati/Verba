@@ -156,4 +156,8 @@
     <string name="player_pause">Pausa</string>
     <string name="player_speed">Velocità di riproduzione</string>
     <string name="player_unavailable">Audio non disponibile</string>
+    <string name="player_skip_back">Indietro di 10 secondi</string>
+    <string name="player_skip_forward">Avanti di 10 secondi</string>
+    <string name="player_position">Posizione di riproduzione</string>
+    <string name="player_speed_menu">Velocità di riproduzione</string>
 </resources>

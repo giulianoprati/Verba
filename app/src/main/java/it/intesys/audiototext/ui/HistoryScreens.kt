@@ -144,7 +144,7 @@ fun HistoryDetailScreen(
                     ?: entry.stats.takeIf { it.isNotBlank() }
                 statsLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
-            if (audioFile != null && audioFile.exists()) PlayerBar(audioFile)
+            if (audioFile != null && audioFile.exists()) PlayerCard(audioFile)
             // The Box owns the weight so a very long text can never push Copy/Share off screen.
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 SelectionContainer(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

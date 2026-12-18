@@ -158,4 +158,8 @@
     <string name="player_pause">Pause</string>
     <string name="player_speed">Playback speed</string>
     <string name="player_unavailable">Audio not available</string>
+    <string name="player_skip_back">Back 10 seconds</string>
+    <string name="player_skip_forward">Forward 10 seconds</string>
+    <string name="player_position">Playback position</string>
+    <string name="player_speed_menu">Playback speed</string>
 </resources>
