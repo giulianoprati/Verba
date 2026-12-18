@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,9 +22,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -71,11 +71,9 @@ import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private const val SKIP_MS = 10_000L
-
 /**
- * Audio player in a tonal card: wavy seek bar (the wave flattens when paused), elapsed/total time,
- * ±10 s, a large play/pause button whose shape morphs between round and square, and a speed menu.
+ * Compact audio player in a tonal card, one row: play/pause (shape morphs round/square), wavy seek bar
+ * (flat when paused) with elapsed/total time underneath, and a speed menu.
  */
 @Composable
 fun PlayerCard(file: File, modifier: Modifier = Modifier) {
@@ -134,59 +132,42 @@ fun PlayerCard(file: File, modifier: Modifier = Modifier) {
     val ready = !loading && duration > 0
 
     Card(modifier.fillMaxWidth(), shape = cardShape, colors = cardColors) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            WavySeekBar(
-                positionMs = shownMs.coerceIn(0L, duration),
-                durationMs = duration,
-                playing = playing && !dragging,
-                enabled = ready,
-                onSeeking = { dragging = true; dragValue = it },
-                onSeekFinished = {
-                    controller.seekTo(dragValue.toLong())
-                    dragging = false
-                },
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val timeStyle = MaterialTheme.typography.labelLarge
-                val timeColor = MaterialTheme.colorScheme.onSurfaceVariant
-                Text(Formatters.duration(shownMs), style = timeStyle, color = timeColor)
-                Text(Formatters.duration(duration), style = timeStyle, color = timeColor)
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SkipButton(
-                    iconRes = R.drawable.ic_replay_10,
-                    description = stringResource(R.string.player_skip_back),
-                    enabled = ready,
-                    onClick = { controller.skipBy(-SKIP_MS) },
-                )
-                if (loading) {
-                    Box(Modifier.size(IconButtonDefaults.largeContainerSize()), contentAlignment = Alignment.Center) {
-                        LoadingIndicator()
-                    }
-                } else {
-                    PlayPauseButton(playing = playing, enabled = ready, onToggle = { controller.togglePlay() })
+            if (loading) {
+                Box(Modifier.size(IconButtonDefaults.smallContainerSize()), contentAlignment = Alignment.Center) {
+                    LoadingIndicator(Modifier.size(32.dp))
                 }
-                SkipButton(
-                    iconRes = R.drawable.ic_forward_10,
-                    description = stringResource(R.string.player_skip_forward),
+            } else {
+                PlayPauseButton(playing = playing, enabled = ready, onToggle = { controller.togglePlay() })
+            }
+            Column(Modifier.weight(1f)) {
+                WavySeekBar(
+                    positionMs = shownMs.coerceIn(0L, duration),
+                    durationMs = duration,
+                    playing = playing && !dragging,
                     enabled = ready,
-                    onClick = { controller.skipBy(SKIP_MS) },
+                    onSeeking = { dragging = true; dragValue = it },
+                    onSeekFinished = {
+                        controller.seekTo(dragValue.toLong())
+                        dragging = false
+                    },
                 )
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    val timeStyle = MaterialTheme.typography.labelMedium
+                    val timeColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(Formatters.duration(shownMs), style = timeStyle, color = timeColor)
+                    Text(Formatters.duration(duration), style = timeStyle, color = timeColor)
+                }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                SpeedButton(
-                    speed = state.speed,
-                    enabled = !loading,
-                    onSpeedSelected = { controller.setSpeed(it) },
-                )
-            }
+            SpeedButton(
+                speed = state.speed,
+                enabled = !loading,
+                onSpeedSelected = { controller.setSpeed(it) },
+            )
         }
     }
 }
@@ -250,9 +231,9 @@ private fun PlayPauseButton(playing: Boolean, enabled: Boolean, onToggle: () -> 
         onCheckedChange = { onToggle() },
         enabled = enabled,
         shapes = IconButtonDefaults.toggleableShapes(
-            shape = IconButtonDefaults.largeRoundShape,
-            pressedShape = IconButtonDefaults.largePressedShape,
-            checkedShape = IconButtonDefaults.largeSquareShape,
+            shape = IconButtonDefaults.smallRoundShape,
+            pressedShape = IconButtonDefaults.smallPressedShape,
+            checkedShape = IconButtonDefaults.smallSquareShape,
         ),
         colors = IconButtonDefaults.filledIconToggleButtonColors(
             containerColor = scheme.primary,
@@ -261,7 +242,7 @@ private fun PlayPauseButton(playing: Boolean, enabled: Boolean, onToggle: () -> 
             checkedContentColor = scheme.onPrimary,
         ),
         modifier = Modifier
-            .size(IconButtonDefaults.largeContainerSize())
+            .size(IconButtonDefaults.smallContainerSize())
             .clearAndSetSemantics {
                 role = Role.Button
                 contentDescription = actionLabel
@@ -272,24 +253,12 @@ private fun PlayPauseButton(playing: Boolean, enabled: Boolean, onToggle: () -> 
                 if (!enabled) disabled()
             },
     ) {
-        val iconModifier = Modifier.size(IconButtonDefaults.largeIconSize)
+        val iconModifier = Modifier.size(IconButtonDefaults.smallIconSize)
         if (playing) {
             Icon(painterResource(R.drawable.ic_pause), null, iconModifier)
         } else {
             Icon(Icons.Filled.PlayArrow, null, iconModifier)
         }
-    }
-}
-
-@Composable
-private fun SkipButton(iconRes: Int, description: String, enabled: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        shapes = IconButtonDefaults.shapes(),
-        enabled = enabled,
-        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-    ) {
-        Icon(painterResource(iconRes), description, Modifier.size(IconButtonDefaults.mediumIconSize))
     }
 }
 
@@ -300,10 +269,10 @@ private fun SpeedButton(speed: Float, enabled: Boolean, onSpeedSelected: (Float)
     val label = PlayerSpeeds.label(speed, locale)
     val menuDescription = stringResource(R.string.player_speed_menu)
     Box {
-        FilledTonalButton(
+        TextButton(
             onClick = { expanded = true },
             enabled = enabled,
-            shapes = ButtonDefaults.shapes(),
+            contentPadding = PaddingValues(start = 8.dp, end = 4.dp),
             modifier = Modifier.minimumInteractiveComponentSize().semantics {
                 contentDescription = menuDescription
                 stateDescription = label

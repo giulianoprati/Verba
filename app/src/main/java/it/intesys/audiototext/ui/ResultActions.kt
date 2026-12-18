@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -30,7 +31,7 @@ import kotlinx.coroutines.launch
 
 /** Copy and share buttons for a finished transcription (used by the result and the history detail). */
 @Composable
-fun ResultActions(text: String, modifier: Modifier = Modifier) {
+fun ResultActions(text: String, modifier: Modifier = Modifier, iconOnly: Boolean = false) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -45,8 +46,17 @@ fun ResultActions(text: String, modifier: Modifier = Modifier) {
             },
             modifier = Modifier.weight(1f),
         ) {
-            Icon(painterResource(R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Text(stringResource(if (copied) R.string.copied else R.string.copy), Modifier.padding(start = ButtonDefaults.IconSpacing))
+            val copyLabel = stringResource(if (copied) R.string.copied else R.string.copy)
+            if (iconOnly) {
+                if (copied) {
+                    Icon(Icons.Filled.Check, contentDescription = copyLabel, modifier = Modifier.size(ButtonDefaults.IconSize))
+                } else {
+                    Icon(painterResource(R.drawable.ic_copy), contentDescription = copyLabel, modifier = Modifier.size(ButtonDefaults.IconSize))
+                }
+            } else {
+                Icon(painterResource(R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Text(copyLabel, Modifier.padding(start = ButtonDefaults.IconSpacing))
+            }
         }
         FilledTonalButton(
             onClick = {
@@ -58,8 +68,13 @@ fun ResultActions(text: String, modifier: Modifier = Modifier) {
             },
             modifier = Modifier.weight(1f),
         ) {
-            Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Text(stringResource(R.string.share), Modifier.padding(start = ButtonDefaults.IconSpacing))
+            val shareLabel = stringResource(R.string.share)
+            if (iconOnly) {
+                Icon(Icons.Filled.Share, contentDescription = shareLabel, modifier = Modifier.size(ButtonDefaults.IconSize))
+            } else {
+                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Text(shareLabel, Modifier.padding(start = ButtonDefaults.IconSpacing))
+            }
         }
     }
 }

@@ -51,7 +51,6 @@
     </plurals>
     <string name="history_clear_confirm">Delete all</string>
     <string name="entry_missing">This transcription no longer exists.</string>
-    <string name="entry_shared">Shared: %1$s</string>
     <string name="entry_transcribed">Transcribed: %1$s</string>
     <string name="entry_duration">Length: %1$s</string>
     <string name="delete">Delete</string>
@@ -160,8 +159,6 @@
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="player_unavailable">Audio not available</string>
-    <string name="player_skip_back">Back 10 seconds</string>
-    <string name="player_skip_forward">Forward 10 seconds</string>
     <string name="player_position">Playback position</string>
     <string name="player_speed_menu">Playback speed</string>
 </resources>

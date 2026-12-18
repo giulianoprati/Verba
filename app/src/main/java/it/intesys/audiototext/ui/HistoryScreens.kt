@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +55,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -239,15 +242,27 @@ private fun HistoryCard(e: HistoryEntry, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(Formatters.dateTime(e.sharedAtMs), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Text(metaLine(e), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    Formatters.dateTime(e.sharedAtMs),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                e.audioDurationMs?.let { ms ->
+                    val spoken = stringResource(R.string.entry_duration, Formatters.duration(ms))
+                    Text(
+                        Formatters.duration(ms),
+                        Modifier.clearAndSetSemantics { contentDescription = spoken },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Text(e.text.trim(), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
-
-private fun metaLine(e: HistoryEntry): String =
-    e.audioDurationMs?.let { "${e.fileName} · ${Formatters.duration(it)}" } ?: e.fileName
 
 @Composable
 fun HistoryDetailScreen(
@@ -282,6 +297,7 @@ fun HistoryDetailScreen(
                 ResultActions(
                     shown.text.trim(),
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    iconOnly = true,
                 )
             }
         },
@@ -342,7 +358,6 @@ private fun MetadataCard(entry: HistoryEntry) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.entry_shared, Formatters.dateTime(entry.sharedAtMs)), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.entry_transcribed, Formatters.dateTime(entry.transcribedAtMs)), style = MaterialTheme.typography.bodyMedium)
             entry.audioDurationMs?.let {
                 Text(stringResource(R.string.entry_duration, Formatters.duration(it)), style = MaterialTheme.typography.bodyMedium)

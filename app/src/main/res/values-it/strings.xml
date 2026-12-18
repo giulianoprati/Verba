@@ -49,7 +49,6 @@
     </plurals>
     <string name="history_clear_confirm">Cancella tutto</string>
     <string name="entry_missing">Questa trascrizione non esiste più.</string>
-    <string name="entry_shared">Condiviso: %1$s</string>
     <string name="entry_transcribed">Trascritto: %1$s</string>
     <string name="entry_duration">Durata: %1$s</string>
     <string name="delete">Elimina</string>
@@ -158,8 +157,6 @@
     <string name="player_play">Riproduci</string>
     <string name="player_pause">Pausa</string>
     <string name="player_unavailable">Audio non disponibile</string>
-    <string name="player_skip_back">Indietro di 10 secondi</string>
-    <string name="player_skip_forward">Avanti di 10 secondi</string>
     <string name="player_position">Posizione di riproduzione</string>
     <string name="player_speed_menu">Velocità di riproduzione</string>
 </resources>
