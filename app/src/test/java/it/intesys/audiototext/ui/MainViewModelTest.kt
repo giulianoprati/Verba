@@ -701,4 +701,45 @@ class MainViewModelTest {
         v.transcribeAudio()
         assertTrue(existed)
     }
+
+    @Test fun onLaunchedFromLauncher_resets_a_finished_result_to_Idle() {
+        val v = vm()
+        v.transcribeAudio()
+        assertTrue(v.state.value is UiState.Done)
+        v.onLaunchedFromLauncher()
+        assertEquals(UiState.Idle, v.state.value)
+        assertNull(v.audio.value)
+        // the shared file is forgotten too: nothing to transcribe any more
+        v.onTranscribeClicked()
+        assertEquals(UiState.Idle, v.state.value)
+    }
+
+    @Test fun onLaunchedFromLauncher_keeps_every_other_state() {
+        val ready = vm()
+        ready.onAudioReceived(sharedAudio)
+        ready.onLaunchedFromLauncher()
+        assertEquals(UiState.Ready("vocale.opus"), ready.state.value)
+        assertEquals("vocale.opus", ready.audio.value!!.name)
+
+        val needsModel = vm(models = models(ready = false))
+        needsModel.onLaunchedFromLauncher()
+        assertEquals(UiState.NeedsModel, needsModel.state.value)
+
+        val failed = vm(transcriber = FakeTranscriber { _, _ -> throw RuntimeException("x") })
+        failed.transcribeAudio()
+        val error = failed.state.value
+        assertTrue(error is UiState.Error)
+        failed.onLaunchedFromLauncher()
+        assertEquals(error, failed.state.value)
+
+        lateinit var running: MainViewModel
+        var during: UiState? = null
+        running = vm(transcriber = FakeTranscriber { _, _ ->
+            running.onLaunchedFromLauncher()
+            during = running.state.value
+            "ciao"
+        })
+        running.transcribeAudio()
+        assertTrue(during is UiState.Transcribing)
+    }
 }

@@ -116,6 +116,14 @@ class MainViewModel(
 
     private var shared: SharedAudio? = null
 
+    /** A fresh start from the launcher: a finished result is not shown again (it is in the history). Other states stay. */
+    fun onLaunchedFromLauncher() {
+        if (_state.value !is UiState.Done) return
+        shared = null
+        _audio.value = null
+        _state.value = UiState.Idle
+    }
+
     @Volatile private var cancelRequested = false
 
     private val busy

@@ -284,6 +284,8 @@ class MainActivity : ComponentActivity() {
             ResultNotifier.ACTION_OPEN_ENTRY ->
                 intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let(history::openEntry)
             ResultNotifier.ACTION_SHOW_MAIN -> history.goMain()
+            Intent.ACTION_MAIN ->
+                if (Intent.CATEGORY_LAUNCHER in (intent.categories ?: emptySet())) vm.onLaunchedFromLauncher()
         }
     }
 }

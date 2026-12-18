@@ -49,7 +49,8 @@ sealed interface Screen {
     data object Main : Screen
     data object History : Screen
     data object Stats : Screen
-    data class Detail(val id: String) : Screen
+    /** [from] is the list screen the entry was opened from (Main or History): where Back returns. */
+    data class Detail(val id: String, val from: Screen = Screen.History) : Screen
 }
 
 sealed interface UiState {

@@ -60,41 +60,82 @@ class HistoryViewModelTest {
 
     @Test fun back_on_Main_is_not_handled() = assertEquals(false, vm().back())
 
-    @Test fun entry_then_back_goes_to_History() {
+    @Test fun entry_opened_from_Main_goes_back_to_Main() {
         val v = vm()
         v.openEntry("a")
-        assertEquals(Screen.Detail("a"), v.screen.value)
-        v.back()
+        assertEquals(Screen.Detail("a", Screen.Main), v.screen.value)
+        assertEquals(true, v.back())
+        assertEquals(Screen.Main, v.screen.value)
+    }
+
+    @Test fun entry_opened_from_History_goes_back_to_History() {
+        val v = vm()
+        v.openHistory()
+        v.openEntry("a")
+        assertEquals(Screen.Detail("a", Screen.History), v.screen.value)
+        assertEquals(true, v.back())
         assertEquals(Screen.History, v.screen.value)
     }
 
-    @Test fun opening_unknown_entry_falls_back_to_History() {
+    @Test fun entry_opened_from_Stats_goes_back_to_History() {
         val v = vm()
-        v.openEntry("gone")
-        assertEquals(Screen.History, v.screen.value)
+        v.openStats()
+        v.openEntry("a")
+        assertEquals(Screen.Detail("a", Screen.History), v.screen.value)
     }
 
-    @Test fun delete_removes_entry_and_leaves_its_detail() {
+    @Test fun opening_another_entry_from_a_detail_keeps_the_original_origin() {
         val v = vm()
         v.openEntry("a")
-        v.delete("a")
-        assertEquals(listOf("b"), v.entries.value.map { it.id })
-        assertEquals(Screen.History, v.screen.value)
+        v.openEntry("b")
+        assertEquals(Screen.Detail("b", Screen.Main), v.screen.value)
+    }
+
+    @Test fun opening_unknown_entry_stays_on_the_current_list_screen() {
+        val fromMain = vm()
+        fromMain.openEntry("gone")
+        assertEquals(Screen.Main, fromMain.screen.value)
+        val fromHistory = vm()
+        fromHistory.openHistory()
+        fromHistory.openEntry("gone")
+        assertEquals(Screen.History, fromHistory.screen.value)
+        val fromStats = vm()
+        fromStats.openStats()
+        fromStats.openEntry("gone")
+        assertEquals(Screen.History, fromStats.screen.value)
+    }
+
+    @Test fun deleting_the_open_entry_returns_to_where_it_was_opened_from() {
+        val fromMain = vm()
+        fromMain.openEntry("a")
+        fromMain.delete("a")
+        assertEquals(listOf("b"), fromMain.entries.value.map { it.id })
+        assertEquals(Screen.Main, fromMain.screen.value)
+        val fromHistory = vm()
+        fromHistory.openHistory()
+        fromHistory.openEntry("b")
+        fromHistory.delete("b")
+        assertEquals(Screen.History, fromHistory.screen.value)
     }
 
     @Test fun deleting_another_entry_keeps_the_current_detail() {
         val v = vm()
         v.openEntry("a")
         v.delete("b")
-        assertEquals(Screen.Detail("a"), v.screen.value)
+        assertEquals(Screen.Detail("a", Screen.Main), v.screen.value)
     }
 
-    @Test fun clear_all_empties_history_and_shows_History() {
-        val v = vm()
-        v.openEntry("a")
-        v.clearAll()
-        assertEquals(emptyList<Any>(), v.entries.value)
-        assertEquals(Screen.History, v.screen.value)
+    @Test fun clear_all_from_a_detail_returns_to_where_it_was_opened_from() {
+        val fromMain = vm()
+        fromMain.openEntry("a")
+        fromMain.clearAll()
+        assertEquals(emptyList<Any>(), fromMain.entries.value)
+        assertEquals(Screen.Main, fromMain.screen.value)
+        val fromHistory = vm()
+        fromHistory.openHistory()
+        fromHistory.openEntry("a")
+        fromHistory.clearAll()
+        assertEquals(Screen.History, fromHistory.screen.value)
     }
 
     @Test fun goMain_leaves_any_screen() {
