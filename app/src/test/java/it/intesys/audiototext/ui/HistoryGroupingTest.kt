@@ -43,11 +43,12 @@ class HistoryGroupingTest {
 
     @Test fun empty_list_gives_no_groups() = assertTrue(HistoryGrouping.group(emptyList(), rome).isEmpty())
 
-    @Test fun incoming_order_is_kept_and_only_consecutive_days_merge() {
+    @Test fun entries_of_the_same_day_merge_even_when_not_adjacent() {
         val a = entry(id = "a", sharedAt = ms(2026, 12, 18, 10, 0, rome))
         val b = entry(id = "b", sharedAt = ms(2026, 12, 17, 10, 0, rome))
         val c = entry(id = "c", sharedAt = ms(2026, 12, 18, 11, 0, rome))
         val groups = HistoryGrouping.group(listOf(a, b, c), rome)
-        assertEquals(listOf(listOf(a), listOf(b), listOf(c)), groups.map { it.entries })
+        assertEquals(listOf(listOf(a, c), listOf(b)), groups.map { it.entries })
+        assertEquals(listOf(LocalDate.of(2026, 12, 18), LocalDate.of(2026, 12, 17)), groups.map { it.day })
     }
 }

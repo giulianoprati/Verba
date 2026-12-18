@@ -8,15 +8,13 @@ import java.time.ZoneId
 data class DayGroup(val day: LocalDate, val entries: List<HistoryEntry>)
 
 object HistoryGrouping {
-    /** Groups consecutive entries sharing the local day of `sharedAtMs`; keeps the incoming order. */
+    /** Merges all entries of the same local day of `sharedAtMs`; groups and entries keep the incoming order. */
     fun group(entries: List<HistoryEntry>, zone: ZoneId = ZoneId.systemDefault()): List<DayGroup> {
-        val groups = mutableListOf<DayGroup>()
+        val byDay = LinkedHashMap<LocalDate, MutableList<HistoryEntry>>()
         for (e in entries) {
             val day = Instant.ofEpochMilli(e.sharedAtMs).atZone(zone).toLocalDate()
-            val last = groups.lastOrNull()
-            if (last != null && last.day == day) groups[groups.lastIndex] = last.copy(entries = last.entries + e)
-            else groups += DayGroup(day, listOf(e))
+            byDay.getOrPut(day) { mutableListOf() } += e
         }
-        return groups
+        return byDay.map { (day, list) -> DayGroup(day, list) }
     }
 }

@@ -48,10 +48,10 @@ class HistoryViewModel(
     fun goMain() { _screen.value = Screen.Main }
 
     /** Goes up one level; false when already on the main screen (let the system handle Back). */
-    fun back(): Boolean = when (_screen.value) {
+    fun back(): Boolean = when (val d = _screen.value) {
         Screen.Main -> false
         Screen.History, Screen.Stats -> { _screen.value = Screen.Main; true }
-        is Screen.Detail -> { _screen.value = (_screen.value as Screen.Detail).from; true }
+        is Screen.Detail -> { _screen.value = d.from; true }
     }
 
     fun delete(id: String) {

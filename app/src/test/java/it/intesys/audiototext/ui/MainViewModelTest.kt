@@ -702,11 +702,11 @@ class MainViewModelTest {
         assertTrue(existed)
     }
 
-    @Test fun onLaunchedFromLauncher_resets_a_finished_result_to_Idle() {
+    @Test fun dismissFinishedOutcome_resets_a_finished_result_to_Idle() {
         val v = vm()
         v.transcribeAudio()
         assertTrue(v.state.value is UiState.Done)
-        v.onLaunchedFromLauncher()
+        v.dismissFinishedOutcome()
         assertEquals(UiState.Idle, v.state.value)
         assertNull(v.audio.value)
         // the shared file is forgotten too: nothing to transcribe any more
@@ -714,28 +714,35 @@ class MainViewModelTest {
         assertEquals(UiState.Idle, v.state.value)
     }
 
-    @Test fun onLaunchedFromLauncher_keeps_every_other_state() {
+    @Test fun dismissFinishedOutcome_clears_Ready_and_a_transcribe_error() {
         val ready = vm()
         ready.onAudioReceived(sharedAudio)
-        ready.onLaunchedFromLauncher()
-        assertEquals(UiState.Ready("vocale.opus"), ready.state.value)
-        assertEquals("vocale.opus", ready.audio.value!!.name)
-
-        val needsModel = vm(models = models(ready = false))
-        needsModel.onLaunchedFromLauncher()
-        assertEquals(UiState.NeedsModel, needsModel.state.value)
+        ready.dismissFinishedOutcome()
+        assertEquals(UiState.Idle, ready.state.value)
+        assertNull(ready.audio.value)
 
         val failed = vm(transcriber = FakeTranscriber { _, _ -> throw RuntimeException("x") })
         failed.transcribeAudio()
-        val error = failed.state.value
-        assertTrue(error is UiState.Error)
-        failed.onLaunchedFromLauncher()
-        assertEquals(error, failed.state.value)
+        val error = failed.state.value as UiState.Error
+        assertEquals(Retry.TRANSCRIBE, error.retry)
+        failed.dismissFinishedOutcome()
+        assertEquals(UiState.Idle, failed.state.value)
+        assertNull(failed.audio.value)
+    }
+
+    @Test fun dismissFinishedOutcome_keeps_NeedsModel_Idle_and_busy_states() {
+        val needsModel = vm(models = models(ready = false))
+        needsModel.dismissFinishedOutcome()
+        assertEquals(UiState.NeedsModel, needsModel.state.value)
+
+        val idle = vm()
+        idle.dismissFinishedOutcome()
+        assertEquals(UiState.Idle, idle.state.value)
 
         lateinit var running: MainViewModel
         var during: UiState? = null
         running = vm(transcriber = FakeTranscriber { _, _ ->
-            running.onLaunchedFromLauncher()
+            running.dismissFinishedOutcome()
             during = running.state.value
             "ciao"
         })

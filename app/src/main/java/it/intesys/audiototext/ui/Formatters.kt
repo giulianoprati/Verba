@@ -4,6 +4,7 @@ import it.intesys.audiototext.R
 import it.intesys.audiototext.text.UiText
 import it.intesys.audiototext.text.uiText
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -54,7 +55,7 @@ object Formatters {
     ): String = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", locale).withZone(zone).format(Instant.ofEpochMilli(ms))
 
     /** "18 Dec 2026" / "18 dic 2026" in the given locale (the device's by default). */
-    fun day(day: java.time.LocalDate, locale: Locale = Locale.getDefault()): String =
+    fun day(day: LocalDate, locale: Locale = Locale.getDefault()): String =
         DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(day)
 
     /** "ggml-large-v3-turbo-q5_0.bin" -> "large-v3-turbo-q5_0". */

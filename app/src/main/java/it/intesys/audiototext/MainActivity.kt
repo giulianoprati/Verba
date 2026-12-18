@@ -315,10 +315,13 @@ class MainActivity : ComponentActivity() {
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         when (intent.action) {
             ResultNotifier.ACTION_OPEN_ENTRY ->
-                intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let(history::openEntry)
+                intent.getStringExtra(ResultNotifier.EXTRA_ENTRY_ID)?.let { id ->
+                    vm.dismissFinishedOutcome()  // Back from the entry returns to the home, not a stale result
+                    history.openEntry(id)
+                }
             ResultNotifier.ACTION_SHOW_MAIN -> history.goMain()
             Intent.ACTION_MAIN ->
-                if (Intent.CATEGORY_LAUNCHER in (intent.categories ?: emptySet())) vm.onLaunchedFromLauncher()
+                if (Intent.CATEGORY_LAUNCHER in (intent.categories ?: emptySet())) vm.dismissFinishedOutcome()
         }
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import it.intesys.audiototext.model.ModelSpec
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -40,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import it.intesys.audiototext.R
+import it.intesys.audiototext.model.ModelSpec
 
 /**
  * The app's two switches (haptics while transcribing, audio expiry) as rows in a card. Turning

@@ -234,7 +234,7 @@ private fun MainTopBar(
     onOpenSettings: () -> Unit,
 ) {
     TopAppBar(
-        title = { Text("Sbobina") },
+        title = { Text(stringResource(R.string.app_name)) },
         actions = {
             IconButton(onClick = onOpenHistory) {
                 val description = if (historyCount > 0) {

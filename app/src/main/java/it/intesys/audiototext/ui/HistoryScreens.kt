@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import it.intesys.audiototext.R
 import it.intesys.audiototext.history.HistoryEntry
 import it.intesys.audiototext.history.HistoryFilter
@@ -83,16 +84,22 @@ fun HistoryListScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
     val filtered = remember(entries, query) { HistoryFilter.filter(entries, query) }
-    val zone = ZoneId.systemDefault()
+    // Zone and "today" are refreshed on resume so Oggi/Ieri stay right after midnight or a timezone change.
+    var zone by remember { mutableStateOf(ZoneId.systemDefault()) }
+    var today by remember { mutableStateOf(LocalDate.now(zone)) }
+    LifecycleResumeEffect(Unit) {
+        zone = ZoneId.systemDefault()
+        today = LocalDate.now(zone)
+        onPauseOrDispose { }
+    }
     val groups = remember(filtered, zone) { HistoryGrouping.group(filtered, zone) }
-    val today = LocalDate.now(zone)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
-                title = { Text(if (home != null) "Sbobina" else stringResource(R.string.history)) },
+                title = { Text(if (home != null) stringResource(R.string.app_name) else stringResource(R.string.history)) },
                 navigationIcon = { if (onBack != null) BackButton(onBack) },
                 actions = {
                     if (home != null) {
@@ -165,8 +172,7 @@ fun HistoryListScreen(
                     CenteredMessage(stringResource(R.string.history_no_results, query.trim()))
                 }
                 else -> groups.forEach { g ->
-                    // The first entry's id keeps the key unique even if a day ever appears twice.
-                    item(key = "day-${g.day}-${g.entries.first().id}") { DayHeader(g.day, today) }
+                    item(key = "day-${g.day}") { DayHeader(g.day, today) }
                     items(g.entries, key = { it.id }) { e -> HistoryCard(e) { onOpen(e.id) } }
                 }
             }

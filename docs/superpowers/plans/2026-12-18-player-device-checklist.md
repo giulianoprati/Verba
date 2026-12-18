@@ -83,12 +83,13 @@ Controlli da eseguire a mano con la build di `feat/history-home` (`./gradlew :ap
 | R33 | Avvio dall'icona con cronologia piena: si vede subito la lista delle voci (barra superiore con statistiche e ⋮), senza passare da altre schermate. | |
 | R34 | Avvio dall'icona con cronologia vuota: compaiono il fiore e il messaggio di invito, senza barra di ricerca. | |
 | R35 | Avvio dall'icona dopo una trascrizione conclusa (risultato non ancora chiuso): si vede la lista, con la voce nuova in cima. | |
-| R36 | Aprire il risultato dalla notifica ("Apri nell'app" o notifica di risultato pronto): si vede ancora il risultato, non la lista. | |
+| R36 | Dalla notifica di risultato o da "Apri nell'app" del foglio di condivisione si apre il dettaglio della voce, e Indietro porta alla home (non a un risultato vecchio). | |
 | R37 | Dettaglio aperto dalla home, poi freccia indietro: si torna alla home. Ripetere con il gesto indietro. | |
 | R38 | Dalla home: eliminare una voce dal dettaglio (si torna alla home, la voce non c'è più) e "Elimina tutta la cronologia" da ⋮ (dialogo di conferma, poi stato vuoto con fiore e messaggio). | |
 | R39 | Ricerca dalla home: filtra le voci (senza distinzione di accenti e maiuscole), il testo si può cancellare, nessun risultato mostra un messaggio chiaro. | |
 | R40 | ⋮ → Impostazioni: il foglio contiene la scelta del modello e la versione dell'app, oltre a vibrazione e scadenza audio; cambiare modello funziona. | |
 | R41 | Intestazioni di giorno "Oggi", "Ieri" e data per i giorni precedenti. Lasciare l'app in background oltre la mezzanotte e riaprirla: le etichette si aggiornano (le voci di "Oggi" diventano "Ieri"). | |
-| R42 | **Da verificare.** Toccare l'icona dell'app già in esecuzione in background (con un risultato concluso o una trascrizione in corso): dovrebbe mostrare la home con il suo stato attuale. L'azzeramento del risultato concluso avviene solo con un nuovo intent di lancio, quindi il comportamento qui potrebbe differire: annotare cosa si vede. | |
+| R42 | **Da verificare.** Toccare l'icona dell'app già in esecuzione in background (con un risultato concluso o una trascrizione in corso): dovrebbe mostrare la home con il suo stato attuale. L'azzeramento del risultato concluso avviene solo con un nuovo intent di lancio, quindi il comportamento qui potrebbe differire: annotare cosa si vede. Tornando da Recenti (non dall'icona) si vede per scelta il risultato dell'ultima condivisione. | |
 | R43 | Dimensione carattere al 200% sulla home: titolo, icone della barra e intestazioni di giorno non sono tagliati; la lista scorre. | |
 | R44 | Tema chiaro: home, intestazioni di giorno, stato vuoto e foglio Impostazioni sono leggibili e con buon contrasto. | |
+| R45 | Condividere un vocale, annullarlo nel foglio, poi aprire l'app dall'icona: si vede la home (nessuna scheda "Trascrivi" rimasta). Lo stesso dopo una condivisione in cui non si trova parlato. | |
