@@ -9,10 +9,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Share bottom sheet: sharing audio to Sbobina now opens a sheet over the sending app (e.g. WhatsApp). Transcription starts automatically, and the result can be copied, shared or opened in the app.
 - Soft double-tap haptic heartbeat while transcribing, with a setting to turn it off.
 - *Cancel* action on the processing notification.
+- Player in the entry detail: play/pause, seek bar and five speeds (0.75x, 1x, 1.25x, 1.5x, 2x, pitch unchanged; the choice is remembered). Held to the ear it plays through the earpiece and the screen turns off; it ignores headphones and Bluetooth, pauses on incoming calls and stops when you leave the detail. Adds the `WAKE_LOCK` permission.
+- Audio of new transcriptions is kept in the app's private storage so it can be replayed. Optional *Delete audio after 30 days* setting (off by default, asks for confirmation; the text is never deleted). Older entries have no audio.
 
 ### Changed
 - Closing the app or the sheet no longer cancels a transcription in progress.
 - Shares no longer open the full-screen app.
+- The audio is no longer discarded after transcription: the earlier promise that audio is never kept is replaced by the private, deletable storage described in the README. It is still never uploaded, never backed up and never shared. Deleting an entry or the whole history deletes its audio; leftover working files and audio without an entry are removed at app start.
 
 ## [1.6.0] (build 10) — 2026-11-23
 

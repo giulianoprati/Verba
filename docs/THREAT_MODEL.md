@@ -23,7 +23,7 @@ Non esiste un backend: l'app non ha server, account né analytics.
 
 | # | Asset | Proprietà | Note |
 |---|---|---|---|
-| A1 | Audio condiviso | Riservatezza | Spesso è la voce di terzi e può contenere categorie particolari di dati (salute, lavoro…) |
+| A1 | Audio condiviso (e, dal player, la copia conservata in `files/audio/<id>.audio`) | Riservatezza | Spesso è la voce di terzi e può contenere categorie particolari di dati (salute, lavoro…). Ora resta a riposo nella memoria dell'app finché non viene cancellato (T28) |
 | A2 | Testi trascritti e cronologia (`files/history.json`) | Riservatezza, integrità | A1 in forma leggibile, cercabile e persistente |
 | A3 | Metadati: nome file, durata, date | Riservatezza | Rivelano chi ha comunicato con chi e quando |
 | A4 | File del modello (`files/models/*.bin`, 190–574 MB) | Integrità | Lo legge codice C++: un file malevolo può corrompere la memoria |
@@ -37,7 +37,7 @@ Sono le promesse fatte nel README, trattate come requisiti verificabili.
 
 | # | Requisito | Stato | Minacce collegate |
 |---|---|---|---|
-| R1 | L'audio non viene mai salvato | **Rispettato con riserva**: copia temporanea in cache, cancellata dopo la decodifica e all'avvio successivo se il processo muore; README riformulato | T13 |
+| R1 | L'audio resta solo nella memoria privata dell'app, mai nei backup, mai in rete, mai condiviso, e si cancella con la voce, con la cronologia o (se l'utente lo attiva) dopo 30 giorni. Sostituisce la vecchia promessa "l'audio non viene mai salvato", non più vera dal player | **Rispettato**: cartella `files/audio`, `allowBackup=false` e `dataExtractionRules`, nessun accesso da altre app, cancellazione con la voce, con "Cancella cronologia" e con l'opzione a 30 giorni; file di lavoro e audio orfani cancellati all'avvio. README riscritto (da verificare su dispositivo) | T13, T28 |
 | R2 | Nulla esce dal telefono, a parte il download del modello | **Rispettato** (da confermare con un trasferimento reale, vedi T14) | T14 |
 | R3 | La cronologia è esclusa dai backup | **Mitigato** con `dataExtractionRules` (da confermare su dispositivo) | T14 |
 | R4 | La notifica non mostra il testo ed è privata sulla schermata di blocco | Testo: **rispettato**. Schermata di blocco: **parziale**, dipende dalle impostazioni dell'utente | T17 |
@@ -66,7 +66,7 @@ flowchart LR
         DEC["AudioDecoder<br/>MediaExtractor / MediaCodec"]
         WH["whisper.cpp via JNI<br/>(C++)"]
         MM["ModelManager<br/>download + SHA-256"]
-        CACHE[("cache/share*.audio")]
+        CACHE[("files/audio/w-p-*.part<br/>poi files/audio/id.audio")]
         MOD[("models/*.bin")]
         HIST[("history.json")]
         CRASH[("crash/*.log")]
@@ -91,8 +91,9 @@ flowchart LR
 |---|---|---|---|
 | F1 | App esterna → `ShareSheetActivity` | Intent `SEND` con URI scelto dal mittente; stessa guardia URI di prima, ora in `ShareIntents.kt`. `MainActivity` non riceve più condivisioni | `ShareSheetActivity`, `ShareIntents.kt` |
 | F2 | `ShareSheetActivity` → `MediaMetadataRetriever` | Nome e durata (parser su file non fidato) | `ShareIntents.sharedAudioDurationMs` (chiamata da `ShareSheetActivity`) |
-| F3 | URI → `cache/share*.audio` | Copia completa dell'audio | `AudioDecoder.decode` |
-| F4 | Cache → `MediaExtractor` / `MediaCodec` | Decodifica in PCM 16 kHz mono | `AudioDecoder.decodeFile` |
+| F3 | URI → `files/audio/w-p-*.part` | Copia completa dell'audio nella cartella privata degli audio (file di lavoro). Solo se la cartella non è disponibile ricade su `cache/share*.audio`, cancellato dopo la decodifica. A trascrizione riuscita, prima si salva la voce, poi il file di lavoro viene rinominato in `<id>.audio`; in ogni altro caso è cancellato | `AudioDecoder.decode` (`keepCopyAt`), `AudioVault.newWorkingFile` / `commit`, `MainViewModel` |
+| F4 | `files/audio/w-p-*.part` → `MediaExtractor` / `MediaCodec` | Decodifica in PCM 16 kHz mono | `AudioDecoder.decodeFile` |
+| F14 | `files/audio/<id>.audio` → `MediaPlayer` | Riproduzione nel dettaglio della voce; l'id è validato (`[A-Za-z0-9-]{1,64}`) prima di costruire il percorso | `AudioVault.fileFor`, `MediaPlayerEngine` |
 | F5 | PCM → JNI → whisper.cpp | Trascrizione, callback per segmento | `WhisperBridge`, `whisper_jni.cpp` |
 | F6 | Hugging Face → `.part` → `models/*.bin` | Download con ripresa, verifica SHA-256 | `HttpDownloader`, `ModelManager.ensure` |
 | F7 | `models/*.bin` → `whisper_init_from_file` | Il parser nativo legge il modello | `nativeInit` |
@@ -132,7 +133,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | T10 | TB3 | I | La rete e Hugging Face vedono che il telefono usa Sbobina | Inerente al download; dichiarato nel README | Accettata |
 | T11 | TB4 | T, E | Modello modificato su disco dopo la verifica | Memoria interna scrivibile solo dall'app; controllo una sola volta accettabile senza root | Mitigata |
 | T12 | TB4 | D, E | Use-after-free o crash nel codice JNI | Handle protetto da lock, `transcribe` sincronizzato, riferimento globale liberato. Manca il controllo `null` su `GetStringUTFChars` (`whisper_jni.cpp:74`) | Mitigata |
-| T13 | TB5 | I | Audio temporaneo resta in cache se il processo muore durante la decodifica | `createTempFile` in `cacheDir` (`AudioDecoder.kt:21`), `AudioDecoder.deleteStaleTempFiles` in `SbobinaApp.onCreate`, con test | Mitigata |
+| T13 | TB5 | I | Copia di lavoro dell'audio resta su disco se il processo muore durante la decodifica. Con il player la copia buona può restare per scelta (vedi T28); il rischio residuo sono i file di lavoro orfani | File di lavoro `w-p-*.part` in `files/audio`: `AudioVault.deleteWorkingFiles` in `SbobinaApp.onCreate` (sincrono); ripiego `cache/share*.audio` cancellato da `AudioDecoder.deleteStaleTempFiles`; audio senza voce corrispondente cancellati da `AudioVault.sweepOrphans` (fuori dal thread principale), con test | Mitigata |
 | T14 | TB5 | I | La cronologia finisce nel trasferimento su un nuovo telefono | `res/xml/data_extraction_rules.xml` esclude tutti i domini da `cloud-backup` e `device-transfer`; collegato in `AndroidManifest.xml` | Mitigata (da verificare su dispositivo) |
 | T15 | TB5 | I | Testo copiato visibile nell'anteprima degli appunti | `setText` senza segnalazione di contenuto sensibile (`ResultActions.kt:27`); da Android 10 le app in background non leggono gli appunti | Parziale |
 | T16 | TB5 | I | Trascrizione visibile nella schermata delle app recenti | Nessun `FLAG_SECURE` né anteprima disattivata | Parziale |
@@ -147,6 +148,8 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | T25 | TB1 | I, E | Nuova activity esportata `ShareSheetActivity`: URI `file://` o del nostro `FileProvider` inviati da un'altra app | Stessa guardia di T1 (solo `content://`, authority `${applicationId}.logs` rifiutata), ora in `ShareIntents.kt`; `MainActivity` non accetta più `SEND` | Mitigata (da verificare su dispositivo) |
 | T26 | TB5 | I | Il testo trascritto è mostrato sopra un'altra app: screenshot o schermo condiviso mentre lo sheet è aperto | Nessuna mitigazione nuova; stesso rischio di T16 (il testo è già visibile in app) | Accettata |
 | T27 | — | D | Il lavoro prosegue senza UI visibile (sheet chiuso o app in background): consumo di batteria e CPU non percepito | `BusyService` in primo piano con notifica persistente e azione Annulla (ferma la trascrizione, non il download del modello: durante un download la notifica non lo interrompe e l'utente deve usare l'app) | Mitigata (da verificare su dispositivo) |
+| T28 | TB5 | I | Audio di terzi a riposo nella memoria dell'app: dal player la copia dell'audio non è più cancellata dopo la trascrizione | Cartella privata `files/audio` (`AudioVault`); `allowBackup=false` e `dataExtractionRules` (come T14); nessun `FileProvider` né accesso esterno agli audio; id validati con `[A-Za-z0-9-]{1,64}` contro il path traversal; cancellazione con la voce, con "Cancella cronologia" e, se l'utente lo attiva (spento di default, con conferma), dopo 30 giorni (`AudioMaintenance`); orfani e file di lavoro cancellati all'avvio. Resta leggibile con root o con un telefono sbloccato e compromesso, come la cronologia | Mitigata (da verificare su dispositivo) |
+| T29 | — | D, I | Limiti noti del player: (a) un telefono vicino all'orecchio con schermo spento dal tasto di accensione non è distinguibile da uno spento dalla prossimità, quindi la riproduzione continua; (b) a disco pieno il testo viene salvato ma l'audio può non essere conservato (nessun errore all'utente: la voce resta senza player) | (a) Scelta di progetto: fermare la riproduzione quando il telefono è vicino sarebbe sbagliato per l'uso all'orecchio; con il telefono lontano il tasto di accensione ferma la riproduzione. (b) In `MainViewModel` si salva prima la voce, poi si conserva l'audio; un errore sull'audio non fa mai perdere il testo | Accettata |
 
 ## 7. Rischio e piano di mitigazione
 
@@ -154,7 +157,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 |---|---|---|---|---|---|
 | 1 | T14 | Media | Medio | Medio | `res/xml/data_extraction_rules.xml` che esclude tutti i domini sia da `cloud-backup` sia da `device-transfer`, collegato con `android:dataExtractionRules` |
 | 2 | T22 | Bassa | Alto | Medio | `distributionSha256Sum` nel wrapper; `gradle/verification-metadata.xml`; fingerprint SHA-256 del certificato di firma nel README; chiave di firma custodita offline; in futuro build delle release in CI |
-| 3 | T13 | Bassa–Media | Medio | Medio | Cancellare `cache/share*.audio` in `SbobinaApp.onCreate`; riformulare R1 nel README |
+| 3 | T13 | Bassa–Media | Medio | Medio | Cancellare i file di lavoro e gli orfani in `files/audio` e `cache/share*.audio` in `SbobinaApp.onCreate`; R1 e README riformulati per l'audio conservato (T28) |
 | 4 | T17 | Alta | Basso | Basso–Medio | `setPublicVersion` con una notifica senza nome del file |
 | 5 | T21 | Bassa | Alto | Basso–Medio | Registrare tag e commit upstream di whisper.cpp e uno script che confronta la copia con l'archivio ufficiale |
 | 6 | T1 | Bassa | Basso | Basso | In `readSharedAudio`/`isAcceptableShareUri` (`ShareIntents.kt`) accettare solo `content://` e rifiutare l'authority `${applicationId}.logs` |

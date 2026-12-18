@@ -17,6 +17,7 @@ Sbobina is a small, single-purpose app built on top of [whisper.cpp](https://git
 - **Share-sheet integration** — long-press a voice note in WhatsApp → *Share* → *Sbobina*. A bottom sheet opens over the sending app and transcription starts on its own; copy, share or open the result in the app without leaving the chat. Any `audio/*` share works.
 - **Streaming result** — the text appears while it is being decoded, with phase indicators, progress and a *Cancel* button. An optional soft double-tap "heartbeat" says it is still working (can be turned off with the switch on the main screen).
 - **History** — every completed transcription is saved locally, with accent- and case-insensitive search, copy/share/delete, and a "Transcription ready" notification when the app is in the background.
+- **Player** — transcriptions made from this version on keep their audio, so the entry detail has a player: play/pause, a seek bar and five speeds (0.75x to 2x, pitch unchanged). Held to the ear it switches to the earpiece and turns the screen off. See [Privacy](#privacy).
 - **Statistics** — number of transcriptions, audio length, words and estimated typing time saved.
 - **English and Italian UI** — follows the device language (Italian on Italian devices, English everywhere else); on Android 13+ it can also be changed per app in *Settings → Apps → Sbobina → Language*.
 - **Two models** — *Precise* (accurate) and *Fast*, with a default chosen from the device RAM and a low-memory warning.
@@ -79,7 +80,8 @@ Code that has no `Context` (ViewModels, exceptions, formatters) never builds tex
 | Native build | Android NDK 27.2.12479018, CMake 3.22.1, `armv8.2-a+fp16+dotprod`, Release flags even in debug builds |
 | Audio | `MediaExtractor` / `MediaCodec` decoding → 16 kHz mono float PCM, plus a simple silence detector |
 | Background work | Foreground service (`dataSync`) so long jobs survive leaving the app |
-| Storage | App-private files only: model, `history.json` (atomic writes), crash logs |
+| Storage | App-private files only: model, `history.json` (atomic writes), kept audio (`files/audio/<id>.audio`), crash logs |
+| Playback | `MediaPlayer` with audio focus and the proximity sensor (`player/`) |
 | Build | Gradle 8.10.2 (wrapper), Android Gradle Plugin 8.7.3, JDK 17 |
 | SDK levels | `minSdk` 29, `targetSdk` / `compileSdk` 35 |
 | Tests | JUnit 4, kotlinx-coroutines-test, `org.json` (JVM unit tests) |
@@ -91,7 +93,8 @@ app/src/main/
 ├── res/values*/          strings.xml (English default) and values-it/ (Italian)
 ├── cpp/                  CMake project, whisper_jni.cpp, vendored whisper.cpp
 └── java/it/intesys/audiototext/
-    ├── audio/            decoding, PCM conversion, silence detection
+    ├── audio/            decoding, PCM conversion, silence detection, private audio store and cleanup
+    ├── player/           playback controller, MediaPlayer engine, proximity and audio focus
     ├── whisper/          JNI bridge + transcriber
     ├── model/            model catalogue, resumable download, SHA-256, RAM advisor
     ├── text/             UiText: translatable messages for code without a Context
@@ -153,11 +156,12 @@ At most once every 24 hours, when the app opens, it asks `api.github.com` for th
 
 ## Privacy
 
-- Audio is decoded and transcribed on-device and is **never kept** by the app. While it is being decoded a temporary copy exists in the app's private cache; it is deleted right afterwards, and any copy left by a crash is deleted the next time the app starts.
+- Audio is decoded and transcribed on-device and **never leaves the phone**: no upload, no sharing. Since the player was added, the audio of a completed transcription is **kept**, only in the app's private storage (`files/audio`), never in cloud backups or device-to-device transfer, and not reachable by other apps. It is deleted together with its entry, with *Clear history*, or, if you turn on *Delete audio after 30 days* (off by default, with a confirmation), once it is older than 30 days; the text stays. Entries made before the player have no audio. If a transcription is cancelled or fails, its audio is discarded; working copies and files with no matching entry are removed at the next app start. If the disk is full the text is saved but the audio may not be.
+- While audio is being decoded the working copy lives in that private folder (or, if it cannot be created, in the private cache); any copy left by a crash is deleted the next time the app starts.
 - The history (text, file name, durations, timestamps) lives in the app's private storage and can be deleted entry by entry or all at once. It is excluded from cloud backups and from device-to-device transfer (`allowBackup=false` plus explicit `dataExtractionRules`).
 - The "ready" notification never shows the text. On the lock screen, if the user hides sensitive notification content, it shows only a generic title (no file name or duration).
 - Only audio shared with `content://` URIs is accepted; `file://` paths and the app's own crash-log provider are refused.
-- Permissions: `INTERNET` (model download and update check), `REQUEST_INSTALL_PACKAGES` (to hand the downloaded update to the Android installer), `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC`.
+- Permissions: `INTERNET` (model download and update check), `REQUEST_INSTALL_PACKAGES` (to hand the downloaded update to the Android installer), `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK` (the player turns the screen off when the phone is held to the ear, using the proximity sensor; no audio-settings permission is needed, and headphones or Bluetooth outputs are left alone).
 
 ## Contributing
 
