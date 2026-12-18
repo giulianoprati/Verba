@@ -36,7 +36,11 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import it.intesys.audiototext.audio.AudioMaintenance
+import it.intesys.audiototext.audio.AudioVault
+import it.intesys.audiototext.ui.AudioPrefs
 import it.intesys.audiototext.ui.Formatters
+import kotlinx.coroutines.Dispatchers
 import it.intesys.audiototext.ui.HapticPrefs
 import it.intesys.audiototext.ui.HistoryDetailScreen
 import it.intesys.audiototext.ui.HistoryListScreen
@@ -122,6 +126,8 @@ class MainActivity : ComponentActivity() {
                         val pickerOpen by vm.pickerOpen.collectAsState()
                         val hapticPrefs = remember { HapticPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
                         var haptics by remember { mutableStateOf(hapticPrefs.enabled) }
+                        val audioPrefs = remember { AudioPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
+                        var expireAudio by remember { mutableStateOf(audioPrefs.expireOld) }
                         MainScreen(
                             state = state,
                             audio = audio,
@@ -140,6 +146,17 @@ class MainActivity : ComponentActivity() {
                             onCancel = vm::onCancelClicked,
                             hapticsEnabled = haptics,
                             onHapticsChanged = { haptics = it; hapticPrefs.enabled = it },
+                            expireAudioEnabled = expireAudio,
+                            onExpireAudioChange = { on ->
+                                expireAudio = on
+                                audioPrefs.expireOld = on
+                                if (on) {
+                                    val snapshot = entries
+                                    lifecycleScope.launch(Dispatchers.IO) {
+                                        AudioMaintenance.expireNow(AudioVault.get(applicationContext), snapshot, System.currentTimeMillis())
+                                    }
+                                }
+                            },
                         )
                     }
                     Screen.History -> HistoryListScreen(

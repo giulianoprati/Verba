@@ -23,6 +23,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,6 +63,8 @@ fun MainScreen(
     onModelLabelClick: () -> Unit,
     hapticsEnabled: Boolean,
     onHapticsChanged: (Boolean) -> Unit,
+    expireAudioEnabled: Boolean = false,
+    onExpireAudioChange: (Boolean) -> Unit = {},
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -142,6 +145,29 @@ fun MainScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.haptics_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Switch(checked = hapticsEnabled, onCheckedChange = onHapticsChanged)
+            }
+
+            var confirmExpire by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.expire_audio_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = expireAudioEnabled,
+                    onCheckedChange = { on -> if (on) confirmExpire = true else onExpireAudioChange(false) },
+                )
+            }
+            if (confirmExpire) {
+                AlertDialog(
+                    onDismissRequest = { confirmExpire = false },
+                    text = { Text(stringResource(R.string.expire_audio_message)) },
+                    confirmButton = {
+                        TextButton(onClick = { confirmExpire = false; onExpireAudioChange(true) }) {
+                            Text(stringResource(R.string.expire_audio_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmExpire = false }) { Text(stringResource(R.string.cancel)) }
+                    },
+                )
             }
 
             val canTranscribe = audio != null && when (state) {

@@ -146,6 +146,9 @@
         <item>Coffee? It will still take a little while.</item>
     </string-array>
     <string name="haptics_label">Haptic feedback while transcribing</string>
+    <string name="expire_audio_label">Delete audio after 30 days</string>
+    <string name="expire_audio_message">Audio older than 30 days will be deleted now. Transcriptions are kept.</string>
+    <string name="expire_audio_confirm">Delete old audio</string>
     <string name="sheet_open_in_app">Open in app</string>
     <string name="sheet_needs_model">Download the speech model in the app to transcribe</string>
     <string name="sheet_cancelled">Transcription cancelled</string>

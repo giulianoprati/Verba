@@ -144,6 +144,9 @@
         <item>Caffè? Ci vuole ancora un po\'.</item>
     </string-array>
     <string name="haptics_label">Vibrazione durante la trascrizione</string>
+    <string name="expire_audio_label">Elimina gli audio dopo 30 giorni</string>
+    <string name="expire_audio_message">Gli audio più vecchi di 30 giorni verranno eliminati ora. Le trascrizioni restano.</string>
+    <string name="expire_audio_confirm">Elimina gli audio vecchi</string>
     <string name="sheet_open_in_app">Apri nell\'app</string>
     <string name="sheet_needs_model">Scarica il modello vocale nell\'app per trascrivere</string>
     <string name="sheet_cancelled">Trascrizione annullata</string>
