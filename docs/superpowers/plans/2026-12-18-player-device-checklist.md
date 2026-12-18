@@ -44,16 +44,16 @@ Controlli da eseguire a mano con la build di `feat/m3-expressive` (`./gradlew :a
 | R1 | L'app si avvia e tutte le schermate sono leggibili con tema chiaro e con tema scuro (cambiare il tema di sistema anche ad app aperta). | |
 | R2 | Android < 12 (senza colori dinamici): si usa la palette di ripiego, i contrasti restano buoni, nessun crash. Con Android 12+ i colori seguono lo sfondo. | |
 | R3 | Dimensione carattere di sistema al 200%, schermata principale: nulla è tagliato, Trascrivi / Copia / Condividi / Annulla restano sempre raggiungibili (scorrendo se serve). | |
-| R4 | Dimensione carattere al 200%, player (nel dettaglio): play/pausa, ±10 s, chip velocità e barra restano utilizzabili e visibili. | |
+| R4 | Dimensione carattere al 200%, player (nel dettaglio): play/pausa, ±10 s, pulsante della velocità (apre un menu) e barra restano utilizzabili e visibili. | |
 | R5 | Dimensione carattere al 200%, dettaglio: testo, azioni Copia/Condividi/Elimina raggiungibili. | |
-| R6 | Dimensione carattere al 200%, sheet di condivisione: nulla è tagliato, Trascrivi / Copia / Condividi / Annulla sempre raggiungibili. | |
+| R6 | Dimensione carattere al 200%, sheet di condivisione: nulla è tagliato; nei vari stati restano raggiungibili Annulla (durante la trascrizione), Copia / Condividi (a risultato pronto), Riprova e "Apri nell'app". | |
 | R7 | Animazioni di sistema disattivate (Opzioni sviluppatore o "Rimuovi animazioni"): l'onda del player e gli indicatori di avanzamento non danno problemi, le transizioni tra schermate non si rompono, nessuna schermata resta a metà. | |
 | R8 | Trascrizione lunghissima: la scheda del risultato e il testo in streaming non spingono mai le azioni fuori dallo schermo; il testo scorre dentro la scheda. | |
 | R9 | Gesto indietro predittivo (Android 14+): Dettaglio → Cronologia → Principale. Il testo di ricerca e la posizione di scorrimento della cronologia sono conservati. L'anteprima con riduzione di scala ("scale-down") durante il gesto è attesa. | |
-| R10 | Schermata principale, stato inattivo senza audio (stato vuoto): messaggio e azione per scegliere un audio chiari. | |
+| R10 | Schermata principale, stato inattivo senza audio (stato vuoto): il messaggio che invita a condividere un audio verso l'app è chiaro (è solo un testo, non c'è un pulsante per scegliere il file). | |
 | R11 | Stato pronto (audio scelto): il pulsante principale Trascrivi è nella barra in basso ed è attivo. | |
 | R12 | Stato modello da scaricare: indicazione e pulsante di download. | |
-| R13 | Stato download in corso: avanzamento visibile, annullamento possibile. | |
+| R13 | Stato download in corso: percentuale e barra ondulata visibili, con l'avviso di tenere l'app aperta (non esiste un'azione per annullare il download). | |
 | R14 | Stato verifica del modello. | |
 | R15 | Stato trascrizione in corso: avanzamento ondulato, testo in streaming, Annulla disponibile. | |
 | R16 | Stato annullamento in corso. | |
@@ -71,3 +71,5 @@ Controlli da eseguire a mano con la build di `feat/m3-expressive` (`./gradlew :a
 | R28 | Dialogo di segnalazione crash: si apre e si chiude correttamente. | |
 | R29 | TalkBack: il tasto play/pausa annuncia "Play/Pausa, pulsante"; il valore della barra è leggibile; tutti i pulsanti con sola icona hanno un'etichetta. | |
 | R30 | Sheet di condivisione, risultato lungo con testo selezionabile: lo scorrimento annidato della scheda risultato funziona (si scorre il testo, non lo sheet per errore). | |
+| R31 | Dettaglio con file audio presente, telefono normale: la scheda del player è intera (riga play/pausa e pulsante velocità visibili) senza scorrere. Al 200% di carattere la scheda dei metadati scorre al suo interno ma il player resta intero. | |
+| R32 | Dettaglio: eliminare la voce non mostra mai, nemmeno per un istante, il testo "Questa trascrizione non esiste più." durante il ritorno alla cronologia. | |
