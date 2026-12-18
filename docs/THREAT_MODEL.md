@@ -125,7 +125,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | T2 | TB1 | S, T | Un'app sostituisce il file in attesa o falsifica il nome mostrato | Da Android 10 le app in background non possono aprire activity; durante il lavoro i nuovi file sono ignorati | Mitigata |
 | T3 | TB1 | I | `OPEN_ENTRY` inviato da un'altra app apre una voce della cronologia | Serve l'UUID casuale; apre solo sullo schermo dell'utente (`HistoryViewModel.kt:30`) | Mitigata |
 | T4 | TB2 | E | File malevolo sfrutta un bug nei parser multimediali (classe Stagefright) | Nessuna difesa possibile nell'app. Con `minSdk 29` gli estrattori si aggiornano con gli aggiornamenti di sistema di Google Play e i codec software sono isolati | Accettata |
-| T5 | TB2 | D | File enorme: copia in cache senza limite, memoria esaurita, ore di CPU | `copyTo` senza limite (`AudioDecoder.kt:28`). `OutOfMemoryError` gestito | Aperta |
+| T5 | TB2 | D | File enorme: copia senza limite nel file di lavoro in `files/audio` (per una voce salvata con successo resta come `<id>.audio` finché non è cancellata con la voce, con la cronologia o dopo 30 giorni), memoria esaurita, ore di CPU | `copyTo` senza limite (`AudioDecoder.kt:28`). `OutOfMemoryError` gestito | Aperta |
 | T6 | TB2 | D | Metadati assurdi (`channels=0`, `sampleRate=1`) | `Streaming` non valida i parametri (`AudioDecoder.kt:104`), ma le eccezioni sono intercettate dal ViewModel | Mitigata |
 | T7 | TB2 | T | Audio costruito per far trascrivere un testo fuorviante | Limite del modello; il testo è mostrato come `Text` semplice (niente HTML, link, WebView) | Accettata |
 | T8 | TB3 | T | Man-in-the-middle sostituisce il modello | HTTPS, URL fissato a un commit, SHA-256 nel codice verificato prima del rename (`ModelManager.kt:26`, `:110`) | Mitigata |
@@ -162,7 +162,7 @@ Stato: **Aperta** (nessuna difesa efficace), **Parziale** (difesa incompleta), *
 | 5 | T21 | Bassa | Alto | Basso–Medio | Registrare tag e commit upstream di whisper.cpp e uno script che confronta la copia con l'archivio ufficiale |
 | 6 | T1 | Bassa | Basso | Basso | In `readSharedAudio`/`isAcceptableShareUri` (`ShareIntents.kt`) accettare solo `content://` e rifiutare l'authority `${applicationId}.logs` |
 | 7 | T9 | Bassa | Basso | Basso | Interrompere il download quando supera `expectedBytes` |
-| 8 | T5 | Bassa | Basso | Basso | Limite di dimensione sulla copia in cache |
+| 8 | T5 | Bassa | Basso | Basso | Limite di dimensione sulla copia del file (`files/audio`) |
 | 9 | T15 | Media | Basso | Basso | `ClipDescription.EXTRA_IS_SENSITIVE` su API 33+ |
 | 10 | T16 | Media | Basso | Basso | `setRecentsScreenshotEnabled(false)` su API 33+, se il prodotto lo vuole |
 

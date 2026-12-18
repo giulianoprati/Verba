@@ -10,6 +10,8 @@ private class FakeEngine : PlaybackEngine {
     var duration = 60_000L
     var openFails = false
     var playFails = false
+    var earpieceFails = false
+    var speedFails = false
     val calls = mutableListOf<String>()
     var earpieceCalls = mutableListOf<Boolean>()
     var currentPos = 0L
@@ -26,8 +28,9 @@ private class FakeEngine : PlaybackEngine {
     override fun pause() { calls += "pause" }
     override fun seekTo(ms: Long) { calls += "seek:$ms"; currentPos = ms }
     override var speed: Float = 1f
+        set(v) { if (speedFails) throw IllegalStateException("bad"); field = v }
     override val positionMs: Long get() = currentPos
-    override fun setEarpiece(on: Boolean) { earpieceCalls += on }
+    override fun setEarpiece(on: Boolean) { if (earpieceFails && on) throw IllegalStateException("bad"); earpieceCalls += on }
     override fun release() { released++ }
     override var onCompleted: () -> Unit = {}
     override var onError: () -> Unit = {}
@@ -265,6 +268,31 @@ class PlayerControllerTest {
         c.togglePlay()
         assertEquals(PlayerStatus.Failed, c.state.value.status)
         assertEquals(1, focus.abandons)
+    }
+
+    @Test fun fail_pauses_the_engine_when_the_earpiece_switch_throws() {
+        val c = playing()
+        engine.earpieceFails = true
+        prox.near(true)
+        assertEquals(PlayerStatus.Failed, c.state.value.status)
+        assertEquals("pause", engine.calls.last())
+    }
+
+    @Test fun fail_pauses_the_engine_when_the_speed_setter_throws_during_play() {
+        val c = playing()
+        engine.speedFails = true
+        c.setSpeed(2f)
+        assertEquals(PlayerStatus.Failed, c.state.value.status)
+        assertEquals("pause", engine.calls.last())
+    }
+
+    @Test fun non_positive_duration_gives_Failed() {
+        listOf(0L, -1L).forEach { d ->
+            engine.duration = d
+            val c = controller()
+            c.open(File("a.m4a"))
+            assertEquals("duration $d", PlayerStatus.Failed, c.state.value.status)
+        }
     }
 
     @Test fun release_is_idempotent_and_stops_sensor_output_focus_and_engine() {

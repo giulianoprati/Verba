@@ -70,6 +70,7 @@ class PlayerController(
         if (released) return
         try {
             val duration = engine.open(file)
+            if (duration <= 0) error("unplayable: duration $duration")
             engine.speed = _state.value.speed
             _state.value = _state.value.copy(
                 status = PlayerStatus.Paused,
@@ -183,6 +184,7 @@ class PlayerController(
     }
 
     private fun fail() {
+        runCatching { engine.pause() }
         _state.value = _state.value.copy(status = PlayerStatus.Failed, earpiece = false)
         stopSession()
     }

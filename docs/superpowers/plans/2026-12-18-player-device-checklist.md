@@ -12,7 +12,7 @@ adb shell run-as it.intesys.audiototext rm files/audio/<id>.audio
 adb shell run-as it.intesys.audiototext cat files/history.json
 ```
 
-Per modificare `history.json` (punto 12): chiudere prima l'app con `adb shell am force-stop it.intesys.audiototext`, poi copiare il file sul PC (`adb exec-out run-as it.intesys.audiototext cat files/history.json > history.json`), cambiare `transcribedAtMs` della voce con un valore di più di 30 giorni fa (millisecondi Unix), e rimetterlo (`adb push history.json /data/local/tmp/h.json` seguito da `adb shell run-as it.intesys.audiototext cp /data/local/tmp/h.json files/history.json`). Riaprire poi l'app.
+Per modificare `history.json` (punto 12): chiudere prima l'app con `adb shell am force-stop it.intesys.audiototext`, poi copiare il file sul PC (`adb exec-out run-as it.intesys.audiototext cat files/history.json > history.json`), cambiare `transcribed` della voce con un valore di più di 30 giorni fa (millisecondi Unix), e rimetterlo (`adb push history.json /data/local/tmp/h.json` seguito da `adb shell run-as it.intesys.audiototext cp /data/local/tmp/h.json files/history.json`). Riaprire poi l'app.
 
 | # | Controllo | Esito |
 |---|---|---|
@@ -23,11 +23,11 @@ Per modificare `history.json` (punto 12): chiudere prima l'app con `adb shell am
 | 5 | **Da fare a mano con il telefono all'orecchio.** Durante la riproduzione, telefono all'orecchio: l'audio esce dalla capsula e lo schermo si spegne. Telefono allontanato: altoparlante e schermo acceso. | |
 | 6 | **Da fare a mano con il telefono all'orecchio.** Lo schermo spento dalla prossimità **non** ferma l'audio. | |
 | 7 | **Da fare a mano con il telefono all'orecchio.** Con cuffie o Bluetooth collegati non c'è passaggio alla capsula, anche all'orecchio. | |
-| 8 | Con il telefono lontano dall'orecchio, il tasto di accensione e il tasto home fermano la riproduzione. Limite noto e accettato: con il telefono vicino, uno schermo spento col tasto di accensione non è distinguibile da uno spento dalla prossimità, quindi la riproduzione continua. | |
+| 8 | Con il telefono lontano dall'orecchio, il tasto di accensione e il tasto home fermano la riproduzione. Limite noto e accettato: con il telefono vicino, uno schermo spento col tasto di accensione non è distinguibile da uno spento dalla prossimità, quindi la riproduzione continua. Uscire dal dettaglio con Indietro, o col tasto Elimina, ferma la riproduzione. | |
 | 9 | Una chiamata in arrivo mette in pausa. | |
 | 10 | Con `adb shell run-as it.intesys.audiototext rm files/audio/<id>.audio` rimuovere il file di una voce, poi aprire il suo dettaglio: nessun crash. | |
 | 11 | "Elimina" una voce: il suo file in `files/audio` sparisce. "Cancella cronologia": la cartella `files/audio` è vuota (`adb shell run-as it.intesys.audiototext ls files/audio`). | |
-| 12 | Interruttore "Elimina gli audio dopo 30 giorni" spento: nessun audio viene cancellato per età. Acceso: compare il dialogo di conferma, poi spariscono solo gli audio vecchi e il testo resta. Simulare l'età con `transcribedAtMs` modificato in `history.json` (app chiusa con `force-stop`, vedi sopra). | |
+| 12 | Interruttore "Elimina gli audio dopo 30 giorni" spento: nessun audio viene cancellato per età. Acceso: compare il dialogo di conferma, poi spariscono solo gli audio vecchi e il testo resta. Simulare l'età con `transcribed` modificato in `history.json` (app chiusa con `force-stop`, vedi sopra). | |
 | 13 | Annullare una trascrizione non lascia nessun file in `files/audio`. | |
 | 14 | Dopo aver forzato la chiusura e riavviato l'app, `files/audio` non contiene file `.part` (né file `.audio` senza voce corrispondente). | |
 | 15 | Sheet sopra WhatsApp chiuso a metà lavoro: la voce finale ha comunque il suo audio e il player. | |

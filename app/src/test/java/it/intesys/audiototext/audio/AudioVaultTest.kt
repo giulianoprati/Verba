@@ -70,13 +70,13 @@ class AudioVaultTest {
         assertNotNull(vault.fileFor("b"))
     }
 
-    @Test fun deleteAll_removes_every_audio_and_working_file() {
+    @Test fun deleteAll_removes_every_audio_but_keeps_working_files() {
         put("a"); put("b")
         val w = vault.newWorkingFile()!!
         vault.deleteAll()
         assertNull(vault.fileFor("a"))
         assertNull(vault.fileFor("b"))
-        assertFalse(w.exists())
+        assertTrue(w.exists())
     }
 
     @Test fun deleteWorkingFiles_removes_only_part_files() {

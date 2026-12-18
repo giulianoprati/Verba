@@ -67,7 +67,7 @@ class AudioVault(private val dir: File) : AudioStore {
     override fun deleteAll() {
         runCatching {
             dir.listFiles()?.forEach { f ->
-                if (f.name.endsWith(".audio") || f.name.endsWith(".part")) runCatching { f.delete() }
+                if (f.name.endsWith(".audio")) runCatching { f.delete() }
             }
         }
     }
