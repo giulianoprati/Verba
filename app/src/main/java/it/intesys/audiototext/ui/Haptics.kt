@@ -8,8 +8,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.delay
 
-/** Gap between two pulses while a transcription is running. */
-const val PULSE_INTERVAL_MS = 2000L
+/** Rhythm while a transcription is running: two quick taps, then a rest (a soft "heartbeat"). */
+const val PULSE_TAP_GAP_MS = 150L
+const val PULSE_REST_MS = 650L
 
 /** The "haptics" switch, persisted in the "settings" preferences file. */
 class HapticPrefs(private val prefs: SharedPreferences) {
@@ -21,7 +22,7 @@ class HapticPrefs(private val prefs: SharedPreferences) {
 }
 
 /**
- * A short pulse every [PULSE_INTERVAL_MS] for as long as it is composed (i.e. while transcribing).
+ * A double tap ([PULSE_TAP_GAP_MS] apart) then [PULSE_REST_MS] of rest, repeated for as long as it is composed (i.e. while transcribing).
  * Whisper hands over its text in blocks, so pulsing per segment is nearly silent on short audio;
  * a steady pulse says "still working" instead. The constants are provisional, to be judged on the device.
  */
@@ -31,11 +32,13 @@ fun HapticPulse(enabled: Boolean) {
     LaunchedEffect(enabled) {
         if (!enabled) return@LaunchedEffect
         while (true) {
-            view.performHapticFeedback(
-                if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM
-                else HapticFeedbackConstants.CONTEXT_CLICK,
-            )
-            delay(PULSE_INTERVAL_MS)
+            view.performHapticFeedback(tap())
+            delay(PULSE_TAP_GAP_MS)
+            view.performHapticFeedback(tap())
+            delay(PULSE_REST_MS)
         }
     }
 }
+
+private fun tap(): Int =
+    if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK
