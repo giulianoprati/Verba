@@ -8,7 +8,10 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.collectAsState
@@ -19,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.unit.dp
 import it.intesys.audiototext.ui.HapticPrefs
 import it.intesys.audiototext.ui.MainViewModel
 import it.intesys.audiototext.ui.ShareOutcome
@@ -67,12 +71,17 @@ class ShareSheetActivity : ComponentActivity() {
                 // Saved so that it survives a recreation, where the share is not processed again.
                 val busyWithOther by rememberSaveable { mutableStateOf(initialBusyWithOther) }
                 val hapticPrefs = remember { HapticPrefs(getSharedPreferences("settings", MODE_PRIVATE)) }
+                val audio by vm.audio.collectAsState()
                 ModalBottomSheet(
                     onDismissRequest = { finish() },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    dragHandle = { BottomSheetDefaults.DragHandle() },
                 ) {
                     ShareSheetContent(
                         state = state,
+                        audio = audio,
                         busyWithOther = busyWithOther,
                         hapticsEnabled = hapticPrefs.enabled,
                         memoryWarning = vm.memoryWarning(),

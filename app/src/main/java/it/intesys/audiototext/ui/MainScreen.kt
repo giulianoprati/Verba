@@ -368,7 +368,7 @@ private fun ButtonIcon(height: Dp,painter: Int? = null, vector: ImageVector? = n
 
 /** "voice.opus · 00:52 · 16 Nov 2026, 11:42" in a tonal card with an audio glyph. */
 @Composable
-private fun AudioCard(audio: AudioInfo) {
+internal fun AudioCard(audio: AudioInfo) {
     Card(
         Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
